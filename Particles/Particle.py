@@ -1,3 +1,5 @@
+import arcade
+
 class Particle():
     def __init__(self, x, y, lifeTime):
         self.x = x
