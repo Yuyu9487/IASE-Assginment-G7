@@ -20,7 +20,6 @@ class ParticleFireView(arcade.View):
         return
 
     def on_draw(self):
-        print("YUYU IS GAY")
         self.clear()
 
         self.ui_manager.draw()
