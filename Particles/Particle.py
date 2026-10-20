@@ -10,6 +10,5 @@ class Particle():
     def update(self, dt):
         self.age += dt
 
-    @property
     def is_dead(self):
         return self.age >= self.lifeTime

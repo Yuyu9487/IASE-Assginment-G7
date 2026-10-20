@@ -1,25 +1,32 @@
 import arcade
 import arcade.gui
+import BaseView
 
-class ParticleFireView(arcade.View):
-    def __init__(self, width, height, backgroundColor):
-        super().__init__()
-        self.backgroundColor = backgroundColor
-
-        self.ui_manager = arcade.gui.UIManager()
-        self.ui_manager.enable()
+class Scene1a(BaseView.BaseView):
+    def __init__(self, backgroundColor):
+        super().__init__(backgroundColor)
 
     def on_show_view(self):
-        arcade.set_background_color(self.backgroundColor)
-        self.ui_manager.enable()
+        super().on_show_view()
 
     def on_hide_view(self):
-        self.ui_manager.disable()
+        super().on_hide_view()
 
     def on_update(self, dt):
         return
 
     def on_draw(self):
-        self.clear()
+        super().on_draw()
 
         self.ui_manager.draw()
+
+    def on_key_press(self, key, modifiers):
+        return
+    
+    def on_key_release(self, key, modifiers):
+        return
+
+if __name__ == "__main__":
+    window = arcade.Window(1080, 720, "Scene 1b")
+    window.show_view(Scene1a(arcade.csscolor.CORNFLOWER_BLUE))
+    arcade.run()
