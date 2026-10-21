@@ -15,11 +15,11 @@ def rotateImage(currentAngle,rotationAmount):
     newAngle = currentAngle + rotationAmount
     return newAngle % 360
 
-def flipHorizontal(imageSprite):
-    imageSprite.scale_x *= -1
+def flipHorizontal(imageSprite, value):
+    imageSprite.scale_x *= value
 
-def flipVertical(imageSprite):
-    imageSprite.scale_y *= -1
+def flipVertical(imageSprite, value):
+    imageSprite.scale_y *= value
 
 def resizeImage(image, newWidth, newHeight):
     resizedImage = image.resize((newWidth, newHeight), Image.Resampling.LANCZOS)

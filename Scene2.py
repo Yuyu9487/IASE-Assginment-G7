@@ -1,10 +1,14 @@
 import arcade
 import arcade.gui
 import BaseView
+from Objects.Scene2.Ball import Ball
+
 
 class Scene2(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
+        self.Sprite_list = arcade.SpriteList()
+        self.Sprite_list.append(Ball(12,23,23,23))
 
     def on_show_view(self):
         super().on_show_view()
@@ -17,6 +21,7 @@ class Scene2(BaseView.BaseView):
 
     def on_draw(self):
         super().on_draw()
+        self.Sprite_list.draw()
 
         self.ui_manager.draw()
 
