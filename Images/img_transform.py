@@ -11,7 +11,7 @@ def createTexture(image, textureName):
 def scaleImage(currentScale, scaleFactor):
     return currentScale * scaleFactor
 
-def rotateImage( currentAngle,rotationAmount):
+def rotateImage(currentAngle,rotationAmount):
     newAngle = currentAngle + rotationAmount
     return newAngle % 360
 
@@ -21,12 +21,10 @@ def flipHorizontal(imageSprite):
 def flipVertical(imageSprite):
     imageSprite.scale_y *= -1
 
-def resizeImage(imagePath, newWidth,newHeight):
-    image = loadImage(imagePath)
+def resizeImage(image, newWidth, newHeight):
     resizedImage = image.resize((newWidth, newHeight), Image.Resampling.LANCZOS)
-    return createTexture( resizedImage, "resizedImage")
+    return resizedImage
 
-def cropImage(imagePath):
-    image = loadImage(imagePath)
+def cropImage(image):
     croppedImage = image.crop((50, 50, 250, 250))
-    return createTexture(croppedImage, "croppedImage")
+    return croppedImage
