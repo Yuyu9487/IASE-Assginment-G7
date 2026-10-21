@@ -1,9 +1,10 @@
-class Object():
+import arcade
+
+class Object(arcade.Sprite):
     def __init__(self, x : float, y : float, w : float, h: float):
-        self.x = x
-        self.y = y
-        self.w = w
-        self.h = h
+        self.center_x = x
+        self.center_y = y
+        self.size = (w, h)
 
     def draw(self):
         return

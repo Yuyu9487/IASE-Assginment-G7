@@ -4,6 +4,7 @@ import arcade.gui
 class BaseView(arcade.View):
     WORLD_H = 900
     WORLD_W = 500
+    SOUND_VOLUME = 1.0
 
     def __init__(self, backgroundColor):
         super().__init__()

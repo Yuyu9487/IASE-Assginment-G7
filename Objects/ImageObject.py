@@ -8,22 +8,14 @@ class ImageObject(Object):
         super().__init__(x, y, w, h)
         self.name = name
         self.image_path = image_path
-        self.image : Image.Image = None
-        self.sprite : arcade.Sprite = None
-        self.spriteList = arcade.SpriteList()
+        self.image = None
 
-        self.loadImage()
+        self.loadTexture()
 
-    def loadImage(self):
+    def loadTexture(self):
         self.image = img_t.loadImage(self.image_path)
-        self.image = img_t.resizeImage(self.image, self.w, self.h)
-        self.sprite = arcade.Sprite(img_t.createTexture(self.image, self.name))
-        self.update()
-        self.spriteList.append(self.sprite)
+        self.image = img_t.resizeImage(self.image, self.size[0], self.size[1])
+        self.texture = img_t.createTexture(self.image, self.name)
 
     def update(self):
-        self.sprite.center_x = self.x
-        self.sprite.center_y = self.y
-
-    def draw(self):
-        self.spriteList.draw()
+        return
