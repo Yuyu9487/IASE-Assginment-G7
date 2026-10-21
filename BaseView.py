@@ -2,8 +2,8 @@ import arcade
 import arcade.gui
 
 class BaseView(arcade.View):
-    WORLD_H = 500
-    WORLD_W = 900
+    WORLD_H = 900
+    WORLD_W = 500
 
     def __init__(self, backgroundColor):
         super().__init__()
@@ -20,7 +20,11 @@ class BaseView(arcade.View):
 
     def on_show_view(self):
         arcade.set_background_color(self.backgroundColor)
-        self.camera.viewport = self.window.rect
+
+        # set camera viewport
+        scale = min(self.window.width / self.WORLD_W, self.window.height / self.WORLD_H)
+        vw, vh = self.WORLD_W * scale, self.WORLD_H * scale
+        self.camera.viewport = arcade.LBWH((self.window.width - vw) / 2, (self.window.height - vh) / 2, vw, vh)
         self.ui_manager.enable()
 
     def on_hide_view(self):
