@@ -1,10 +1,27 @@
 import arcade
 import arcade.gui
 import BaseView
+from UIComponents.CharacterDialog import DialogBox
+from UIComponents.CharacterDialog import Dialogue
 
 class Scene1a(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
+        text = [
+            {
+                "name": "Ayla",
+                "text": "Hey! Welcome to our little adventure."
+            },
+            {
+                "name": "Ayla",
+                "text": "Press Space to reveal all my words at once!"
+            }
+        ]
+        self.dialogueBox = DialogBox()
+        self.dialogueBox.addDialog(Dialogue("Hello :3 this is text 1"))
+        self.dialogueBox.addDialog(Dialogue("DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE",arcade.color.RED,30,5))
+        self.dialogueBox.addDialog(Dialogue("SUFFER SUFFER SUFFER",arcade.color.RED,30,5))
+
 
     def on_show_view(self):
         super().on_show_view()
@@ -13,20 +30,23 @@ class Scene1a(BaseView.BaseView):
         super().on_hide_view()
 
     def on_update(self, dt):
+        self.dialogueBox.update(dt)
         return
 
     def on_draw(self):
         super().on_draw()
 
         self.ui_manager.draw()
+        self.dialogueBox.on_draw()
 
     def on_key_press(self, key, modifiers):
+        self.dialogueBox.on_key_press(key,modifiers)
         return
     
     def on_key_release(self, key, modifiers):
         return
 
 if __name__ == "__main__":
-    window = arcade.Window(1080, 720, "Scene 1b")
+    window = arcade.Window(1080, 720, "Scene 1a")
     window.show_view(Scene1a(arcade.csscolor.CORNFLOWER_BLUE))
     arcade.run()
