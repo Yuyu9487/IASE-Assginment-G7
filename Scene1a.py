@@ -7,20 +7,14 @@ from UIComponents.CharacterDialog import Dialogue
 class Scene1a(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
-        text = [
-            {
-                "name": "Ayla",
-                "text": "Hey! Welcome to our little adventure."
-            },
-            {
-                "name": "Ayla",
-                "text": "Press Space to reveal all my words at once!"
-            }
-        ]
+
         self.dialogueBox = DialogBox()
-        self.dialogueBox.addDialog(Dialogue("Hello :3 this is text 1"))
-        self.dialogueBox.addDialog(Dialogue("DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE DIE",arcade.color.RED,30,5))
-        self.dialogueBox.addDialog(Dialogue("SUFFER SUFFER SUFFER",arcade.color.RED,30,5))
+        self.dialogueBox.addDialog(Dialogue("In Yuyu City, there lived a boy called Sam."))
+        self.dialogueBox.addDialog(Dialogue("Sam was a poor college student struggling to make ends meet."))
+        self.dialogueBox.addDialog(Dialogue("I'm starving! Let's see what I have in the fridge!",name="Sam"))
+        self.dialogueBox.addDialog(Dialogue(". . . . . . . . . . . . .",name="Ayatsuki",speed=5))
+        self.dialogueBox.addDialog(Dialogue("I'm so hungry...",name="Sam"))
+        self.dialogueBox.addDialog(Dialogue("His wallet was nearly empty, his stomach was growling."))
 
 
     def on_show_view(self):
