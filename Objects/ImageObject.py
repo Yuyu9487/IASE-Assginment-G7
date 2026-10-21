@@ -1,5 +1,5 @@
 import arcade
-from Object import Object
+from Objects.Object import Object
 from PIL import Image
 import Images.img_transform as img_t
 

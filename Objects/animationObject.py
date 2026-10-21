@@ -1,4 +1,4 @@
-from ImageObject import ImageObject
+from Objects.ImageObject import ImageObject
 
 class animationObject(ImageObject):
     def __init__(self, name : str, image_path : str, x : float, y : float, w : float, h: float):
