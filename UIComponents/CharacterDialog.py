@@ -1,12 +1,14 @@
 import arcade
+from SoundManager import SoundManager
+
 arcade.load_font(
     r"Assets\fonts\Lato-Regular.ttf"
 )
 class Dialogue():
     def __init__(self, text, textColor = arcade.color.BLACK, name = None, nameColor = arcade.color.BLACK, size = 26, speed = 60):
-        self.text = text
-        self.name = name
-        self.textColor = textColor
+        self.text = text 
+        self.name = name 
+        self.textColor = textColor 
         self.nameColor = nameColor
         self.textSize = size
         self.textSpeed = speed
@@ -14,12 +16,12 @@ class Dialogue():
 class DialogBox(arcade.View):
     def __init__(self):
         super().__init__()
-        self.dialogueList = [] ; Dialogue#dialogue queue
-        self.currentDialogue = None ; Dialogue#current dialogue
+        self.dialogueList = [] ; Dialogue #dialogue queue
+        self.currentDialogue = None ; Dialogue #current dialogue
         self.index = 0 #index of char at the dialogue
         self.font = "Lato"
         self.textTimer = 0
-        self.bgColor = arcade.color.WHITE
+        self.bgColor = 255,255,255,125 #use number cuz have transparent value
         self.outlineColor = arcade.color.BLACK
 
         self.dialogueWidth = 850
@@ -30,6 +32,10 @@ class DialogBox(arcade.View):
         self.top = self.bottom + self.dialogueHeight
         self.right = self.left + self.dialogueWidth
 
+        self.maxAnimationTime = 0.4
+        self.currentAnimationTime = 0.0
+        self.isAnimatingOpen = False #when true, play open box animation
+        self.isAnimatingClose = False
         self.closed = True
 
     def doneDialog(self):
@@ -43,22 +49,24 @@ class DialogBox(arcade.View):
         self.dialogueList.append(dialogue)
         if self.closed: #reopen the dialogue box in case it closed
             self.loadDialog()
+            
 
     def loadDialog(self):
         if len(self.dialogueList) == 0: #if no dialog, close the box
             self.currentDialogue = None
-            self.closed = True
+            self.isAnimatingClose = True
             return
 
         self.currentDialogue = self.dialogueList[0] #load
         self.index = 0
         self.textTimer = 0
+        self.isAnimatingOpen = True
         self.closed = False
 
 
     def on_key_press(self, key, m):
-        if self.closed:
-            return #ignore if the box closed
+        if self.closed or self.isAnimatingOpen or self.isAnimatingClose:
+            return #ignore if box opening or closing or closed
         
         if key == arcade.key.SPACE:
             if self.doneDialog() == False:
@@ -68,7 +76,24 @@ class DialogBox(arcade.View):
                 self.loadDialog()
 
     def update(self, delta_time):
-        if self.currentDialogue != None:
+        if self.isAnimatingOpen:
+            self.currentAnimationTime += delta_time #make box bigger
+
+            if self.currentAnimationTime >= self.maxAnimationTime:
+                self.currentAnimationTime = self.maxAnimationTime
+                self.isAnimatingOpen = False
+
+        elif self.isAnimatingClose:
+            self.currentAnimationTime -= delta_time
+
+            if self.currentAnimationTime <= 0:
+                self.currentAnimationTime = 0.0
+                self.isAnimatingClose = False
+                self.closed = True
+                self.currentDialogue = None
+                return
+
+        if self.currentDialogue != None and not self.isAnimatingOpen: #only show when open fully
             if self.doneDialog(): #if already displayed all text in the current, dont do anything
                 return
 
@@ -86,56 +111,68 @@ class DialogBox(arcade.View):
         self.clear()
         self.draw()
 
+    def getRecbyTime(self):
+        scale = min(self.currentAnimationTime / self.maxAnimationTime,1)   # 0.0 - 1.0
+        left = self.left + self.dialogueWidth / 2 * (1-scale)
+        bottom = self.bottom + self.dialogueHeight / 2 * (1-scale)
+        width = self.dialogueWidth * scale
+        height = self.dialogueHeight * scale
+
+        return left, bottom, width, height
+
     def draw(self):
         if self.closed: #if closed, dont display
             return
         else:
+            left, bottom, width, height = self.getRecbyTime()
             arcade.draw_lbwh_rectangle_filled(
-                self.left,self.bottom,
-                self.dialogueWidth, self.dialogueHeight,
-                self.bgColor
+                left,bottom,
+                width, height,
+                self.bgColor,
             )
 
             arcade.draw_lbwh_rectangle_outline(
-                self.left,self.bottom,
-                self.dialogueWidth, self.dialogueHeight,
+                left,bottom,
+                width, height,
                 self.outlineColor,
                 border_width=3
             )
 
-            visibleText = self.currentDialogue.text[:self.index] #only show from start till index
-
-            arcade.draw_text(
-                visibleText,
-                self.left+50,
-                self.top-70,
-                self.currentDialogue.textColor,
-                font_name=self.font,
-                font_size=self.currentDialogue.textSize,
-                width=self.dialogueWidth - 50,
-                multiline=True,
-            )
-            if self.currentDialogue.name != None: #if got name, print name
-                arcade.draw_lbwh_rectangle_filled(
-                    self.left,self.top,
-                    40+len(self.currentDialogue.name)*10, 30,
-                    self.bgColor
-                )
-    
-                arcade.draw_lbwh_rectangle_outline(
-                    self.left,self.top,
-                    40+len(self.currentDialogue.name)*10, 30,
-                    self.outlineColor,
-                    border_width=3
-                )
+            if self.currentDialogue != None:
+                visibleText = self.currentDialogue.text[:self.index] #only show from start till index
 
                 arcade.draw_text(
-                    self.currentDialogue.name,
-                    self.left+10,
-                    self.top,
-                    self.currentDialogue.nameColor,
+                    visibleText,
+                    self.left+50,
+                    self.top-70,
+                    self.currentDialogue.textColor,
                     font_name=self.font,
-                    font_size=20,
-                    anchor_y="bottom"
+                    font_size=self.currentDialogue.textSize,
+                    width=self.dialogueWidth - 50,
+                    multiline=True,
                 )
+
+                if self.currentDialogue.name != None: #if got name, print name
+                    arcade.draw_lbwh_rectangle_filled(
+                        self.left,self.top,
+                        60+len(self.currentDialogue.name)*10, 50,
+                        self.bgColor
+                    )
+        
+                    arcade.draw_lbwh_rectangle_outline(
+                        self.left,self.top,
+                        60+len(self.currentDialogue.name)*10, 50,
+                        self.outlineColor,
+                        border_width=3
+                    )
+
+                    arcade.draw_text(
+                        self.currentDialogue.name,
+                        self.left+20,
+                        self.top+10,
+                        self.currentDialogue.nameColor,
+                        font_name=self.font,
+                        font_size=20,
+                        anchor_y="bottom"
+                    )
        
