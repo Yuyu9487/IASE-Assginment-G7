@@ -5,13 +5,14 @@ arcade.load_font(
     r"Assets\fonts\Lato-Regular.ttf"
 )
 class Dialogue():
-    def __init__(self, text, textColor = arcade.color.BLACK, name = None, nameColor = arcade.color.BLACK, size = 26, speed = 60):
+    def __init__(self, text, textColor = arcade.color.BLACK, name = None, nameColor = arcade.color.BLACK, size = 26, speed = 30, sound = SoundManager.narrator):
         self.text = text 
         self.name = name 
         self.textColor = textColor 
         self.nameColor = nameColor
         self.textSize = size
         self.textSpeed = speed
+        self.sound = sound
         
 class DialogBox(arcade.View):
     def __init__(self):
@@ -63,6 +64,9 @@ class DialogBox(arcade.View):
         self.isAnimatingOpen = True
         self.closed = False
 
+    def playsound():
+        SoundManager.play_dog()
+
 
     def on_key_press(self, key, m):
         if self.closed or self.isAnimatingOpen or self.isAnimatingClose:
@@ -105,6 +109,11 @@ class DialogBox(arcade.View):
                     self.index + newChars, 
                     len(self.currentDialogue.text) #if total is smaller, set index to the end, prevent out of bounds
                 )
+                if self.currentDialogue.text[self.index-1] in ",.!?":
+                    self.textTimer -= 15 #short pause for not words
+                if self.currentDialogue.text[self.index-1] != " ": #play sound except for space
+                    SoundManager.play_something(self.currentDialogue.sound)
+
                 self.textTimer -= newChars #keep decimal so dont lose accumulated time
 
     def on_draw(self):
