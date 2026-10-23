@@ -7,8 +7,13 @@ class SoundManager:
 
     #load audio files
     dog = arcade.load_sound(str(sound_folder / "dog.mp3"))
+
     sam = arcade.load_sound(str(sound_folder / "sam.wav"))
     narrator = arcade.load_sound(str(sound_folder / "narrator.wav"))
+    police = arcade.load_sound(str(sound_folder / "police.wav"))
+    waiter = arcade.load_sound(str(sound_folder / "waiter.wav"))
+    cashier = arcade.load_sound(str(sound_folder / "cashier.wav"))
+    loveInterest = arcade.load_sound(str(sound_folder / "loveInterest.wav"))
 
     @staticmethod
     def play_dog():

@@ -10,12 +10,21 @@ class Scene1a(BaseView.BaseView):
         super().__init__(backgroundColor)
 
         self.dialogueBox = DialogBox()
-        self.dialogueBox.addDialog(Dialogue("In Yuyu City, there lived a boy called Sam."))
-        self.dialogueBox.addDialog(Dialogue("Sam was a poor college student struggling to make ends meet."))
-        self.dialogueBox.addDialog(Dialogue("I'm starving! Let's see what I have in the fridge!",name="Sam",sound=SoundManager.sam))
-        self.dialogueBox.addDialog(Dialogue(". . . . . . . . . . . . .",name="Sam",sound=SoundManager.sam))
-        self.dialogueBox.addDialog(Dialogue("I'm so hungry...",name="Sam",sound=SoundManager.sam))
-        self.dialogueBox.addDialog(Dialogue("His wallet was nearly empty, his stomach was growling."))
+        # self.dialogueBox.addDialog(Dialogue("In Yuyu City, there lived a boy called Sam."))
+        # self.dialogueBox.addDialog(Dialogue("Sam was a poor college student struggling to make ends meet."))
+        # self.dialogueBox.addDialog(Dialogue("I'm starving! Let's see what I have in the fridge!",name="Sam",sound=SoundManager.sam))
+        # self.dialogueBox.addDialog(Dialogue(". . . . . . . . . . . . .",name="Sam",sound=SoundManager.sam))
+        # self.dialogueBox.addDialog(Dialogue("I'm so hungry...",name="Sam",sound=SoundManager.sam))
+        # self.dialogueBox.addDialog(Dialogue("His wallet was nearly empty, his stomach was growling."))
+        # self.dialogueBox.addDialog(Dialogue("DIE DIE DIE DIE DIE DIE DIE DIE DIE",arcade.color.RED,size=30,speed=5))
+
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="Narrator"))
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="Sam",sound=SoundManager.sam))
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="loveInterest",sound=SoundManager.loveInterest))
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="police",sound=SoundManager.police))
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="waiter",sound=SoundManager.waiter))
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="Cashier",sound=SoundManager.cashier))
+        self.dialogueBox.addDialog(Dialogue("This is a voice test, how do I sound?...",name="Dog",sound=SoundManager.dog))
 
 
     def on_show_view(self):
