@@ -3,6 +3,7 @@ import arcade.gui
 import BaseView
 from UIComponents.CharacterDialog import DialogBox
 from UIComponents.CharacterDialog import Dialogue
+from SoundManager import SoundManager
 
 class Scene1a(BaseView.BaseView):
     def __init__(self, backgroundColor):
@@ -11,9 +12,9 @@ class Scene1a(BaseView.BaseView):
         self.dialogueBox = DialogBox()
         self.dialogueBox.addDialog(Dialogue("In Yuyu City, there lived a boy called Sam."))
         self.dialogueBox.addDialog(Dialogue("Sam was a poor college student struggling to make ends meet."))
-        self.dialogueBox.addDialog(Dialogue("I'm starving! Let's see what I have in the fridge!",name="Sam"))
-        self.dialogueBox.addDialog(Dialogue(". . . . . . . . . . . . .",name="Ayatsuki",speed=5))
-        self.dialogueBox.addDialog(Dialogue("I'm so hungry...",name="Sam"))
+        self.dialogueBox.addDialog(Dialogue("I'm starving! Let's see what I have in the fridge!",name="Sam",sound=SoundManager.sam))
+        self.dialogueBox.addDialog(Dialogue(". . . . . . . . . . . . .",name="Sam",sound=SoundManager.sam))
+        self.dialogueBox.addDialog(Dialogue("I'm so hungry...",name="Sam",sound=SoundManager.sam))
         self.dialogueBox.addDialog(Dialogue("His wallet was nearly empty, his stomach was growling."))
 
 
