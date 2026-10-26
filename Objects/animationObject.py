@@ -5,6 +5,9 @@ class animationObject(ImageObject):
         super().__init__(name, image_path, x, y, w, h)
 
     def loadTexture(self):
+        super().loadTexture()
+
+    def animation(self):
         return
     
     def update(self):
