@@ -2,7 +2,9 @@ import arcade
 from PIL import Image
 
 def loadImage(imagePath):
-    return Image.open(imagePath)
+    image = Image.open(imagePath)
+    image.load()
+    return image.convert("RGBA")
 
 def createTexture(image, textureName):
     image = image.convert("RGBA")
