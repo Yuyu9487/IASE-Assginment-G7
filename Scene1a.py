@@ -39,8 +39,8 @@ class Scene1a(BaseView.BaseView):
     def on_update(self, dt):
         if not self.pauseMenu.visible:
             self.dialogueBox.update(dt)
-        self.pauseMenu.update(dt)
-        return
+        else:
+            self.pauseMenu.update(dt)
 
     def on_draw(self):
         super().on_draw()

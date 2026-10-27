@@ -16,8 +16,8 @@ class Button:
         self.hover_sound = hover_sound
         self.hovered = False
 
-        # Current size multiplier
-        self.scale = 1.0
+        #size multiplier
+        self.scale = 1.0 #current
         self.target_scale = 1.0
 
     def update_hover(self, mouse_x, mouse_y):
@@ -70,7 +70,7 @@ class Button:
             arcade.XYWH(self.x, self.y, width, height),
             self.buttonColor
         )
-
+        
         #Button text
         arcade.draw_text(
             self.text,
@@ -81,6 +81,12 @@ class Button:
             anchor_x="center",
             anchor_y="center"
         )
+
+        if self.hovered: #make hovered button brighter
+            arcade.draw_rect_filled(
+                arcade.XYWH(self.x, self.y, width, height),
+                (255,255,255,50)
+            )
 
     def is_clicked(self, mouse_x, mouse_y):
         return (
