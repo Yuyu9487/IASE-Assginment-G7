@@ -5,7 +5,7 @@ arcade.load_font(
     r"Assets\fonts\Lato-Regular.ttf"
 )
 class Dialogue():
-    def __init__(self, text, textColor = arcade.color.BLACK, name = None, nameColor = arcade.color.BLACK, size = 26, speed = 30, sound = SoundManager.narrator):
+    def __init__(self, text, textColor = (104,71,53), name = None, nameColor = arcade.color.BLACK, size = 26, speed = 30, sound = SoundManager.narrator):
         self.text = text 
         self.name = name 
         self.textColor = textColor 
@@ -22,8 +22,10 @@ class DialogBox(arcade.View):
         self.index = 0 #index of char at the dialogue
         self.font = "Lato"
         self.textTimer = 0
-        self.bgColor = 255,255,255,125 #use number cuz have transparent value
-        self.outlineColor = arcade.color.BLACK
+        self.bgColor = 255,241,214
+        self.outlineColor = 104,71,53
+        self.dialogueBoxPath = arcade.load_texture(r"Assets\dialogue\DialogueBox.png")
+        self.nameBoxPath = arcade.load_texture(r"Assets\dialogue\NameBox3.png")
 
         self.dialogueWidth = 850
         self.dialogueHeight = 150
@@ -63,10 +65,6 @@ class DialogBox(arcade.View):
         self.textTimer = 0
         self.isAnimatingOpen = True
         self.closed = False
-
-    def playsound():
-        SoundManager.play_dog()
-
 
     def on_key_press(self, key, m):
         if self.closed or self.isAnimatingOpen or self.isAnimatingClose:
@@ -134,18 +132,23 @@ class DialogBox(arcade.View):
             return
         else:
             left, bottom, width, height = self.getRecbyTime()
-            arcade.draw_lbwh_rectangle_filled(
-                left,bottom,
-                width, height,
-                self.bgColor,
+            arcade.draw_texture_rect(
+                self.dialogueBoxPath,
+                arcade.LBWH(left,bottom,width,height)
             )
 
-            arcade.draw_lbwh_rectangle_outline(
-                left,bottom,
-                width, height,
-                self.outlineColor,
-                border_width=3
-            )
+            # arcade.draw_lbwh_rectangle_filled(
+            #     left,bottom,
+            #     width, height,
+            #     self.bgColor
+            # )
+            
+            # arcade.draw_lbwh_rectangle_outline(
+            #     left,bottom,
+            #     width, height,
+            #     self.outlineColor,
+            #     border_width=4
+            # )
 
             if self.currentDialogue != None:
                 visibleText = self.currentDialogue.text[:self.index] #only show from start till index
@@ -162,26 +165,33 @@ class DialogBox(arcade.View):
                 )
 
                 if self.currentDialogue.name != None: #if got name, print name
-                    arcade.draw_lbwh_rectangle_filled(
-                        self.left,self.top,
-                        60+len(self.currentDialogue.name)*10, 50,
-                        self.bgColor
-                    )
+                    # arcade.draw_lbwh_rectangle_filled(
+                    #     self.left+25,self.top+25,
+                    #     60+len(self.currentDialogue.name)*10, 50,
+                    #     self.bgColor
+                    # )
         
-                    arcade.draw_lbwh_rectangle_outline(
-                        self.left,self.top,
-                        60+len(self.currentDialogue.name)*10, 50,
-                        self.outlineColor,
-                        border_width=3
+                    # arcade.draw_lbwh_rectangle_outline(
+                    #     self.left+25,self.top+25,
+                    #     60+len(self.currentDialogue.name)*10, 50,
+                    #     self.outlineColor,
+                    #     border_width=4
+                    # )
+
+                    arcade.draw_texture_rect(
+                        self.nameBoxPath,
+                        arcade.LBWH(self.left+25,self.top+25,
+                        150, 50)
                     )
 
                     arcade.draw_text(
                         self.currentDialogue.name,
-                        self.left+20,
-                        self.top+10,
-                        self.currentDialogue.nameColor,
+                        self.left+25+150/2,
+                        self.top+35,
+                        self.bgColor,
                         font_name=self.font,
                         font_size=20,
+                        anchor_x="center",
                         anchor_y="bottom"
                     )
        
