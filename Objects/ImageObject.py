@@ -14,8 +14,9 @@ class ImageObject(Object):
 
     def loadTexture(self):
         self.image = img_t.loadImage(self.image_path)
-        self.image = img_t.resizeImage(self.image, self.size[0], self.size[1])
+        self.image = img_t.resizeImage(self.image, int(self.obj_size[0]), int(self.obj_size[1]))
         self.texture = img_t.createTexture(self.image, self.name)
+        self.scale = 1.0   # image is already resized to (w, h), so draw it 1:1
 
-    def update(self):
+    def update(self, delta_time: float = 1 / 60, *args, **kwargs):
         return

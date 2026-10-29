@@ -9,6 +9,8 @@ class animationObject(ImageObject):
 
     def animation(self):
         return
-    
-    def update(self):
+
+    # Arcade 3.x calls sprite.update(delta_time) from SpriteList.update(dt),
+    # so update must accept delta_time.
+    def update(self, delta_time: float = 1 / 60, *args, **kwargs):
         return

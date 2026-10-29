@@ -31,3 +31,5 @@ class Bookshelf(animationObject):
 class Candle(animationObject):
     def __init__(self, x: float, y: float, w: float, h: float):
         super().__init__("Candle", "Assets/Scene2_Object/Candle.png", x, y, w, h)
+
+
