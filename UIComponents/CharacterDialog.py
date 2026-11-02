@@ -1,5 +1,6 @@
 import arcade
 from SoundManager import SoundManager
+from Objects.Sound import Sound
 
 arcade.load_font(
     r"Assets\fonts\Lato-Regular.ttf"
@@ -110,13 +111,9 @@ class DialogBox(arcade.View):
                 if self.currentDialogue.text[self.index-1] in ",.!?":
                     self.textTimer -= 15 #short pause for not words
                 if self.currentDialogue.text[self.index-1] != " ": #play sound except for space
-                    SoundManager.play_something(self.currentDialogue.sound)
+                    Sound.play(self.currentDialogue.sound)
 
                 self.textTimer -= newChars #keep decimal so dont lose accumulated time
-
-    def on_draw(self):
-        self.clear()
-        self.draw()
 
     def getRecbyTime(self):
         scale = min(self.currentAnimationTime / self.maxAnimationTime,1)   # 0.0 - 1.0

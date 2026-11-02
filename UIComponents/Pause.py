@@ -1,5 +1,11 @@
+
 import arcade
+import arcade.gui
+
+from MainMenu import MainMenu
 from UIComponents.Button import Button
+from SoundManager import SoundManager
+
 COFFEE = (104, 71, 53)
 CREAM = (255, 241, 214)
 
@@ -9,81 +15,109 @@ WINDOW_HEIGHT = 720
 PANEL_WIDTH = 330
 PANEL_HEIGHT = 350
 
-class Pause: #only need sound, auto fill size
-    def __init__(self, width=WINDOW_WIDTH, height=WINDOW_HEIGHT, hover_sound=None):
+arcade.load_font(r"Assets\fonts\Lato-Regular.ttf")
+
+class Pause:
+    def __init__(self, ui_manager, width=WINDOW_WIDTH, height=WINDOW_HEIGHT,hover_sound=SoundManager.waiter):
+        self.ui_manager = ui_manager
+
         self.windowWidth = width
         self.windowHeight = height
         self.centerX = width / 2
         self.centerY = height / 2
 
         self.visible = False
-        self.mouse_x = 0
-        self.mouse_y = 0
 
-        self.resume_button = Button("RESUME", self.centerX, self.centerY + 55, 240, 55, hover_sound=hover_sound)
-        self.settings_button = Button("SETTINGS", self.centerX, self.centerY - 15, 240, 55, hover_sound=hover_sound)
-        self.exit_button = Button("EXIT", self.centerX, self.centerY - 85, 240, 55, hover_sound=hover_sound)
+        self.resume_button = Button(
+            "Resume", self.centerX, self.centerY + 55,
+            240, 55, hover_sound=hover_sound
+        )
 
-        self.buttons = [self.resume_button, self.settings_button, self.exit_button]
+        self.settings_button = Button(
+            "Settings", self.centerX, self.centerY - 15,
+            240, 55, hover_sound=hover_sound
+        )
+
+        self.exit_button = Button(
+            "Exit to Menu", self.centerX, self.centerY - 85,
+            240, 55, hover_sound=hover_sound
+        )
+
+        self.buttons = [self.resume_button,self.settings_button,self.exit_button]
+
+        @self.resume_button.event("on_click")
+        def resume(event):
+            self.hide()
+
+        @self.settings_button.event("on_click")
+        def settings(event):
+            return #to be made
+
+        @self.exit_button.event("on_click")
+        def exit_game(event):
+            arcade.get_window().show_view(MainMenu())
+
+    def show(self): #only show or hide button when needed
+        self.visible = True
+        for button in self.buttons:
+            self.ui_manager.add(button)
+
+    def hide(self):
+        self.visible = False
+        for button in self.buttons:
+            self.ui_manager.remove(button)
 
     def draw(self):
-        if not self.visible: #no need draw if not visible
+        if not self.visible:
             return
-        
-        arcade.draw_rect_filled( #darken the rest with transparent black
-            arcade.XYWH(self.centerX, self.centerY, self.windowWidth, self.windowHeight),
+
+        arcade.draw_rect_filled( #screen to go darker
+            arcade.XYWH(
+                self.centerX, self.centerY,
+                self.windowWidth, self.windowHeight
+            ),
             (0, 0, 0, 170)
         )
 
-        arcade.draw_rect_filled( #panel
-            arcade.XYWH(self.centerX, self.centerY, PANEL_WIDTH, PANEL_HEIGHT), 
+        arcade.draw_rect_filled( #inside
+            arcade.XYWH(
+                self.centerX, self.centerY,
+                PANEL_WIDTH, PANEL_HEIGHT
+            ),
             CREAM
         )
 
         arcade.draw_rect_outline( #outline
-            arcade.XYWH(self.centerX, self.centerY, PANEL_WIDTH, PANEL_HEIGHT), 
-            COFFEE, 
+            arcade.XYWH(
+                self.centerX, self.centerY,
+                PANEL_WIDTH, PANEL_HEIGHT
+            ),
+            COFFEE,
             border_width=5
         )
 
         arcade.draw_text(
-            "PAUSED", 
-            self.centerX, self.centerY + 120, 
+            "PAUSED",
+            self.centerX,
+            self.centerY + 120,
             COFFEE,
-            font_size=32, 
-            bold=True, 
-            anchor_x="center", 
+            font_size=32,
+            font_name="Lato",
+            bold=True,
+            anchor_x="center",
             anchor_y="center"
         )
 
-        for button in self.buttons:
-            button.draw()
-
-    def update(self, delta_time):
+    def update(self, dt):
         if not self.visible:
             return
 
         for button in self.buttons:
-            button.update_hover(self.mouse_x, self.mouse_y)
-            button.update(delta_time)
+            button.update(dt)
 
     def on_key_press(self, key, modifiers):
         if key == arcade.key.ESCAPE:
-            self.visible = not self.visible
-
-    def on_mouse_motion(self, x, y):
-        self.mouse_x = x
-        self.mouse_y = y
-
-    def on_mouse_press(self, x, y, game_view):
-        if not self.visible:
-            return
-        #on mouse click, check if its in the buttons or not
-
-        if self.resume_button.is_clicked(x, y):
-            self.visible = False
-        elif self.settings_button.is_clicked(x, y):
-            return
-            #to be implemented...
-        elif self.exit_button.is_clicked(x, y):
-            game_view.window.close()
+            if self.visible:
+                self.hide()
+            else:
+                self.show()

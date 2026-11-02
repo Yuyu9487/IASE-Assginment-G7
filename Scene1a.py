@@ -10,7 +10,7 @@ class Scene1a(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
         # self.menuPath = arcade.load_texture(r"Assets\scenes\Main Menu.png")
-        self.pauseMenu = Pause(hover_sound=SoundManager.waiter)
+        self.pauseMenu = Pause(self.ui_manager)
 
         self.dialogueBox = DialogBox()
         self.dialogueBox.addDialog(Dialogue("In Yuyu City, there lived a boy called Sam."))
@@ -45,18 +45,10 @@ class Scene1a(BaseView.BaseView):
     def on_draw(self):
         super().on_draw()
 
-        self.ui_manager.draw()
         self.dialogueBox.draw()
         self.window.default_camera.use()
         self.pauseMenu.draw()
-
-    def on_mouse_motion(self, x, y, dx, dy):
-        self.pauseMenu.on_mouse_motion(x,y)
-
-    def on_mouse_press(self, x, y, button, modifiers):
-        if self.pauseMenu.visible:
-            if button == arcade.MOUSE_BUTTON_LEFT:
-                self.pauseMenu.on_mouse_press(x, y, self)
+        self.ui_manager.draw()
 
     def on_key_press(self, key, modifiers):
         if not self.pauseMenu.visible:

@@ -1,95 +1,103 @@
 
 import arcade
+import arcade.gui
 
-class Button:
-    def __init__(self, text, x, y, width, height, textColor = (255, 241, 214), buttonColor = (104, 71, 53), hoverColor = (200, 149, 75), hover_sound=None):
-        self.text = text #Button text
-        self.textColor = textColor
-        self.buttonColor = buttonColor
-        self.hoverColor = hoverColor
-        self.x = x
-        self.y = y
+from Objects.Sound import Sound
 
-        self.width = width
-        self.height = height
+arcade.load_font(r"Assets\fonts\Lato-Regular.ttf")
+
+class Button(arcade.gui.UIFlatButton):
+    def __init__(self, text, x, y, width, height,textColor=(255, 241, 214),buttonColor=(104, 71, 53),hoverColor=(200, 149, 75),hover_sound=None):
+        self.baseWidth = width
+        self.baseHeight = height
 
         self.hover_sound = hover_sound
-        self.hovered = False
+        self.wasHovered = False
 
-        #size multiplier
-        self.scale = 1.0 #current
+        self.scale = 1.0
         self.target_scale = 1.0
 
-    def update_hover(self, mouse_x, mouse_y):
-        #Check whether mouse is inside the button
-        inside = (
-            abs(mouse_x - self.x) <= self.width / 2 #check is mouse x is inside
-            and abs(mouse_y - self.y) <= self.height / 2 #check if mouse y is inside
+        self.centerX = x
+        self.centerY = y
+
+        normal = arcade.gui.UIFlatButton.UIStyle(
+            font_size=22,
+            font_name="Lato",
+            font_color=(*textColor, 255),
+            bg=(*buttonColor, 255),
+            border=None,
+            border_width=0
         )
 
-        #Play sound
-        if inside and not self.hovered:
+        hover = arcade.gui.UIFlatButton.UIStyle(
+            font_size=22,
+            font_name="Lato",
+            font_color=(*textColor, 255),
+            bg=(130, 92, 66, 255),
+            border=(*hoverColor, 255),
+            border_width=4
+        )
+
+        pressed = arcade.gui.UIFlatButton.UIStyle(
+            font_size=22,
+            font_name="Lato",
+            font_color=(*textColor, 255),
+            bg=(*hoverColor, 255),
+            border=(*hoverColor, 255),
+            border_width=4
+        )
+
+        super().__init__(
+            x=x - width / 2,
+            y=y - height / 2,
+            width=width,
+            height=height,
+            text=text,
+            style={
+                "normal": normal,
+                "hover": hover,
+                "press": pressed,
+                "disabled": normal
+            }
+        )
+
+    def update(self, dt):
+        # Play sound only when mouse enters
+        if self.hovered and not self.wasHovered:
             if self.hover_sound is not None:
-                arcade.play_sound(self.hover_sound)
+                Sound.play(self.hover_sound)
 
-        self.hovered = inside #true when both x,y is inside
-        if (self.hovered): #set size
-            self.target_scale = 1.1
-        else:
-            self.target_scale = 1.0
+        self.wasHovered = self.hovered
 
-    def update(self, delta_time):
-        #enlarge and shrink the button to the target
-        speed = 5
+        # Smoothly enlarge on hover
+        self.target_scale = 1.1 if self.hovered else 1.0
+
+        speed = 5.0
 
         if self.scale < self.target_scale:
             self.scale = min(
-                self.scale + speed * delta_time,
+                self.scale + speed * dt,
                 self.target_scale
             )
 
         elif self.scale > self.target_scale:
             self.scale = max(
-                self.scale - speed * delta_time,
+                self.scale - speed * dt,
                 self.target_scale
             )
 
-    def draw(self):
-        width = self.width * self.scale
-        height = self.height * self.scale
+        # Resize while keeping the center unchanged
+        newWidth = self.baseWidth * self.scale
+        newHeight = self.baseHeight * self.scale
 
-        #hoverColor border draw a rectangle beneath the button so make it glow
-        if self.hovered:
-            arcade.draw_rect_filled(
-                arcade.XYWH(self.x, self.y, width + 8, height + 8),
-                self.hoverColor
+        if (
+            abs(self.width - newWidth) > 0.001
+            or abs(self.height - newHeight) > 0.001
+        ):
+            self.rect = arcade.XYWH(
+                self.centerX,
+                self.centerY,
+                newWidth,
+                newHeight
             )
-
-        #button
-        arcade.draw_rect_filled(
-            arcade.XYWH(self.x, self.y, width, height),
-            self.buttonColor
-        )
-        
-        #Button text
-        arcade.draw_text(
-            self.text,
-            self.x,
-            self.y,
-            self.textColor,
-            font_size=22,
-            anchor_x="center",
-            anchor_y="center"
-        )
-
-        if self.hovered: #make hovered button brighter
-            arcade.draw_rect_filled(
-                arcade.XYWH(self.x, self.y, width, height),
-                (255,255,255,50)
-            )
-
-    def is_clicked(self, mouse_x, mouse_y):
-        return (
-            abs(mouse_x - self.x) <= self.width / 2 #check x and y in button or not
-            and abs(mouse_y - self.y) <= self.height / 2
-        )
+            self.trigger_render()
