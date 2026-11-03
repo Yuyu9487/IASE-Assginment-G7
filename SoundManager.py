@@ -7,14 +7,16 @@ class SoundManager:
     sound_folder = Path(r"Assets\sound_folder")
 
     #load audio files
-    dog = Sound(arcade.load_sound(str(sound_folder / "dog.mp3")), 1.0)
+    dog = Sound(arcade.load_sound(str(sound_folder / "dog.mp3")),1.0)
 
-    sam = arcade.load_sound(str(sound_folder / "sam.wav"), 1.0)
-    narrator = arcade.load_sound(str(sound_folder / "narrator.wav"), 1.0)
-    police = arcade.load_sound(str(sound_folder / "police.wav"), 1.0)
-    waiter = arcade.load_sound(str(sound_folder / "waiter.wav")), 1.0
-    cashier = arcade.load_sound(str(sound_folder / "cashier.wav"), 1.0)
-    loveInterest = arcade.load_sound(str(sound_folder / "loveInterest.wav"), 1.0)
+    sam = Sound(arcade.load_sound(str(sound_folder / "sam.wav")), 1.0)
+    narrator = Sound(arcade.load_sound(str(sound_folder / "narrator.wav")),1.0)
+    police = Sound(arcade.load_sound(str(sound_folder / "police.wav")), 1.0)
+    waiter = Sound(arcade.load_sound(str(sound_folder / "waiter.wav")),1.0)
+    cashier = Sound(arcade.load_sound(str(sound_folder / "cashier.wav")), 1.0)
+    loveInterest = Sound(arcade.load_sound(str(sound_folder / "loveInterest.wav")), 1.0)
+
+    walk = Sound(arcade.load_sound(str(sound_folder / "walk.wav")), 1.0)
 
     # SoundManager.dog.play()
 

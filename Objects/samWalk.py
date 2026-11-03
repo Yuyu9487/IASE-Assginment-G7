@@ -1,5 +1,7 @@
 
 import arcade
+from Objects.Sound import Sound
+from SoundManager import SoundManager
 
 class samWalk:
     def __init__(self, x, y, scale=1.0):
@@ -7,11 +9,12 @@ class samWalk:
         self.y = y
         self.scale = scale
 
-        self.speed = 200 #moving speed
+        self.speed = 175 #moving speed
         self.movingLeft = False
         self.movingRight = False
         self.facingRight = False
 
+        self.walkPlayDelay = 2
         self.frameIndex = 0
         self.frameTimer = 0
         self.frameSpeed = 0.2 #frame changing speed, smaller is faster
@@ -69,14 +72,19 @@ class samWalk:
         #walk
         self.x += direction * self.speed * delta_time
         self.facingRight = direction > 0
-
+        
         #animation
         self.frameTimer += delta_time
+        
 
         if self.frameTimer >= self.frameSpeed:
+            self.walkPlayDelay -= 1
+            if self.walkPlayDelay <= 0:
+                Sound.play(SoundManager.walk)
+                self.walkPlayDelay = 2
             self.frameTimer -= self.frameSpeed
-
             self.frameIndex = (self.frameIndex + 1) % len(self.walkTextures) #wraps around like circular queue
+            
 
         self.currentTexture = self.walkTextures[self.frameIndex]
 

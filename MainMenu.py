@@ -1,83 +1,117 @@
+
 import arcade
-import arcade.gui
 import BaseView
 
+from UIComponents.Button import Button
+from SoundManager import SoundManager
+
+
 class MainMenu(BaseView.BaseView):
-    def __init__(self, backgroundColor):
-        super().__init__(backgroundColor)
+    def __init__(self):
+        super().__init__(arcade.color.LIGHT_PINK)
 
-        self.start_button = arcade.gui.UIFlatButton(
-            text="Start New Game",
-            width=300,
-            height=70,
+        # Background variants
+        self.backgrounds = [
+            arcade.load_texture(r"Assets\scenes\MainMenu.png"),
+            arcade.load_texture(r"Assets\scenes\MainMenu2.png")
+        ]
+
+        self.backgroundIndex = 0
+        self.backgroundTimer = 0
+        self.backgroundInterval = 1
+
+        # Button positions on the right panel
+        centerX = 800
+        centerY = 360
+
+        self.startButton = Button(
+            "START GAME",
+            centerX, centerY +45,
+            270, 65,
+            hover_sound=SoundManager.waiter
         )
 
-        self.setting_button = arcade.gui.UIFlatButton(
-            text="Setting",
-            width=300,
-            height=70,
+        self.settingsButton = Button(
+            "SETTINGS",
+            centerX, centerY-45,
+            270, 65,
+            hover_sound=SoundManager.waiter
         )
 
-        self.exit_button = arcade.gui.UIFlatButton(
-            text="Exit",
-            width=300,
-            height=70,
+        self.exitButton = Button(
+            "EXIT",
+            centerX, centerY -135,
+            270, 65,
+            hover_sound=SoundManager.waiter
         )
 
-        @self.start_button.event("on_click")
-        def on_start_click(event):
-            return
+        self.buttons = [
+            self.startButton,
+            self.settingsButton,
+            self.exitButton
+        ]
 
-        @self.setting_button.event("on_click")
-        def on_setting_click(event):
-            return
+        # Add buttons to UIManager
+        for button in self.buttons:
+            self.ui_manager.add(button)
 
-        @self.exit_button.event("on_click")
-        def on_exit_click(event):
+        @self.startButton.event("on_click")
+        def start_game(event):
+            from Scene1b import Scene1b
+            self.window.show_view(
+                Scene1b(arcade.csscolor.LIGHT_PINK)
+            )
+
+        @self.settingsButton.event("on_click")
+        def settings(event):
+            print("Settings clicked!")
+
+        @self.exitButton.event("on_click")
+        def exit_game(event):
             self.window.close()
-
-        self.ui_manager.add(self.start_button)
-        self.ui_manager.add(self.setting_button)
-        self.ui_manager.add(self.exit_button)
 
     def on_show_view(self):
         super().on_show_view()
 
-        # set buttons position
-        self.start_button.center_x, self.start_button.center_y = self.camera.project((self.WORLD_W / 2, 200))
-
-        self.setting_button.center_x, self.setting_button.center_y = self.camera.project((self.WORLD_W / 2, 150))
-
-        self.exit_button.center_x, self.exit_button.center_y = self.camera.project((self.WORLD_W / 2, 100))
-
     def on_hide_view(self):
         super().on_hide_view()
+
+    def on_update(self, dt):
+        # Change background every 2 seconds
+        self.backgroundTimer += dt
+
+        if self.backgroundTimer >= self.backgroundInterval:
+            self.backgroundTimer -= self.backgroundInterval
+            self.backgroundIndex = (
+                self.backgroundIndex + 1
+            ) % len(self.backgrounds)
+
+        # Update button animations and hover sounds
+        for button in self.buttons:
+            button.update(dt)
 
     def on_draw(self):
         super().on_draw()
 
-        arcade.draw_text(
-            "Gourmet Bar",
-            self.WORLD_W / 2,
-            400,
-            arcade.color.WHITE,
-            30,
-            anchor_x="center",
-            bold=True,
+        # Draw background using world coordinates (900 x 500)
+        self.camera.use()
+
+        arcade.draw_texture_rect(
+            self.backgrounds[self.backgroundIndex],
+            arcade.XYWH(
+                self.WORLD_W / 2,
+                self.WORLD_H / 2,
+                self.WORLD_W,
+                self.WORLD_H
+            )
         )
 
-        arcade.draw_text(
-            "A normal experience of dining!",
-            self.WORLD_W / 2,
-            360,
-            (190, 195, 205),
-            17,
-            anchor_x="center",
-        )
-
+        # Buttons use window coordinates (1080 x 720)
+        self.window.default_camera.use()
         self.ui_manager.draw()
 
+
 if __name__ == "__main__":
-    window = arcade.Window(1080, 720, "Main Menu")
-    window.show_view(MainMenu(arcade.csscolor.CORNFLOWER_BLUE))
+    window = arcade.Window(1080, 720, "Gourmet Bar")
+    window.show_view(MainMenu())
     arcade.run()
