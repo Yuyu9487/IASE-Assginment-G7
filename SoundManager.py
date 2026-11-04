@@ -15,8 +15,10 @@ class SoundManager:
     waiter = Sound(arcade.load_sound(str(sound_folder / "waiter.wav")),1.0)
     cashier = Sound(arcade.load_sound(str(sound_folder / "cashier.wav")), 1.0)
     loveInterest = Sound(arcade.load_sound(str(sound_folder / "loveInterest.wav")), 1.0)
+    king = Sound(arcade.load_sound(str(sound_folder / "king.wav")), 1.0)
 
     walk = Sound(arcade.load_sound(str(sound_folder / "walk.wav")), 1.0)
+    kick = Sound(arcade.load_sound(str(sound_folder / "kick.mp3")), 1.0)
 
     # SoundManager.dog.play()
 

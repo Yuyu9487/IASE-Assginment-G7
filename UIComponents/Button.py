@@ -4,7 +4,7 @@ import arcade.gui
 
 from Objects.Sound import Sound
 
-arcade.load_font(r"Assets\fonts\Lato-Regular.ttf")
+arcade.load_font(r"Assets\fonts\LowresPixel-Regular.otf")
 
 class Button(arcade.gui.UIFlatButton):
     def __init__(self, text, x, y, width, height,textColor=(255, 241, 214),buttonColor=(104, 71, 53),hoverColor=(200, 149, 75),hover_sound=None):
@@ -22,7 +22,7 @@ class Button(arcade.gui.UIFlatButton):
 
         normal = arcade.gui.UIFlatButton.UIStyle(
             font_size=22,
-            font_name="Lato",
+            font_name="Lower Pixel",
             font_color=(*textColor, 255),
             bg=(*buttonColor, 255),
             border=None,
@@ -31,7 +31,7 @@ class Button(arcade.gui.UIFlatButton):
 
         hover = arcade.gui.UIFlatButton.UIStyle(
             font_size=22,
-            font_name="Lato",
+            font_name="Lower Pixel",
             font_color=(*textColor, 255),
             bg=(130, 92, 66, 255),
             border=(*hoverColor, 255),
@@ -40,7 +40,7 @@ class Button(arcade.gui.UIFlatButton):
 
         pressed = arcade.gui.UIFlatButton.UIStyle(
             font_size=22,
-            font_name="Lato",
+            font_name="Lower Pixel",
             font_color=(*textColor, 255),
             bg=(*hoverColor, 255),
             border=(*hoverColor, 255),

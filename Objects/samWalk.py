@@ -19,9 +19,12 @@ class samWalk:
         self.frameTimer = 0
         self.frameSpeed = 0.2 #frame changing speed, smaller is faster
 
-        self.idleTexture = arcade.load_texture(
-            r"Assets\characters\sam\idle.png"
-        )
+        self.isKicking = False
+        self.kickFrameIndex = 0
+        self.kickTimer = 0
+        self.kickFrameSpeed = 0.12
+
+        self.idleTexture = arcade.load_texture(r"Assets\characters\sam\idle.png")
 
         self.walkTextures = [
             arcade.load_texture(r"Assets\characters\sam\walk2.png"),
@@ -31,11 +34,24 @@ class samWalk:
             arcade.load_texture(r"Assets\characters\sam\walk7.png")
         ]
 
+        self.kickTextures = [
+            arcade.load_texture(r"Assets\characters\sam\kick1.png"),
+            arcade.load_texture(r"Assets\characters\sam\kick2.png"),
+            arcade.load_texture(r"Assets\characters\sam\kick3.png"),
+            arcade.load_texture(r"Assets\characters\sam\kick2.png"),
+            arcade.load_texture(r"Assets\characters\sam\kick1.png"),
+            arcade.load_texture(r"Assets\characters\sam\idle.png") #so less strange
+        ]
+
         #right textures
         self.idleTextureRight = self.idleTexture.flip_left_right()
         self.walkTexturesRight = []
         for texture in self.walkTextures:
             self.walkTexturesRight.append(texture.flip_left_right())
+
+        self.kickTexturesRight = []
+        for texture in self.kickTextures:
+            self.kickTexturesRight.append(texture.flip_left_right())
 
         #initialize
         self.currentTexture = self.idleTexture
@@ -54,7 +70,38 @@ class samWalk:
         elif key == arcade.key.D:
             self.movingRight = False
 
+    def kick(self, targetX):
+        if self.isKicking: #skip if already kicking
+            return
+
+        if targetX >= self.x: 
+            self.facingRight = True
+        else:
+            self.facingRight = False
+        self.isKicking = True
+        self.kickFrameIndex = 0
+        self.kickTimer = 0
+        self.currentTexture = self.kickTextures[0]
+
     def update(self, delta_time):
+        if self.isKicking:
+            self.kickTimer += delta_time
+
+            while self.kickTimer >= self.kickFrameSpeed:
+                self.kickTimer -= self.kickFrameSpeed
+                self.kickFrameIndex += 1
+
+                if self.kickFrameIndex >= len(self.kickTextures): #reset
+                    self.isKicking = False
+                    self.frameIndex = 0
+                    self.frameTimer = 0
+                    self.currentTexture = self.idleTexture
+                    break
+
+            if self.isKicking:
+                self.currentTexture = self.kickTextures[self.kickFrameIndex]
+            return
+
         direction = 0 #idle
 
         if self.movingLeft:
@@ -98,8 +145,16 @@ class samWalk:
             (0, 0, 0, 70)
         )
 
-        #texture based on direction
-        if self.facingRight:
+        #check kicking or not
+        if self.isKicking:
+            if self.facingRight:
+                textures = self.kickTexturesRight
+            else:
+                textures = self.kickTextures
+            texture = textures[self.kickFrameIndex]
+
+        #not kicking
+        elif self.facingRight:
             if self.currentTexture == self.idleTexture: #if idle and left, turn right idle
                 texture = self.idleTextureRight
             else:

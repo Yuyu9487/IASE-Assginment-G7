@@ -15,7 +15,7 @@ WINDOW_HEIGHT = 720
 PANEL_WIDTH = 330
 PANEL_HEIGHT = 350
 
-arcade.load_font(r"Assets\fonts\Lato-Regular.ttf")
+arcade.load_font(r"Assets\fonts\LowresPixel-Regular.otf")
 
 class Pause:
     def __init__(self, ui_manager, width=WINDOW_WIDTH, height=WINDOW_HEIGHT,hover_sound=SoundManager.waiter):
@@ -102,7 +102,7 @@ class Pause:
             self.centerY + 120,
             COFFEE,
             font_size=32,
-            font_name="Lato",
+            font_name="Lower Pixel",
             bold=True,
             anchor_x="center",
             anchor_y="center"
