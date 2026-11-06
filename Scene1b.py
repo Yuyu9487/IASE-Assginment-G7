@@ -1,11 +1,15 @@
 import arcade
 import arcade.gui
 import BaseView
+import math
 from UIComponents.CharacterDialog import DialogBox
 from UIComponents.CharacterDialog import Dialogue
+from UIComponents.Interactable import Interactable
+
 from UIComponents.Pause import Pause
 from SoundManager import SoundManager
 from Objects.samWalk import samWalk
+from UIComponents.Transition import Transition
 
 class Scene1b(BaseView.BaseView):
     def __init__(self, backgroundColor):
@@ -36,6 +40,26 @@ class Scene1b(BaseView.BaseView):
         self.street = arcade.load_texture(r"Assets\scenes\Street.png")
         self.streetbg = arcade.load_texture(r"Assets\scenes\Streetbg.png")
 
+        self.transition = Transition(2000,720)
+        self.transition.start("fadeIn")
+
+        self.objects = [
+            Interactable(r"Assets\Scene1_Object\vendingMachine2.png",x=900, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),     
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),   
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),
+            Interactable(r"Assets\Scene1_Object\vendingMachine1.png",x=600, y=225),    
+            Interactable(r"Assets\Scene1_Object\vendingMachine3.png",x=1300, y=225)
+        ]
+
     def on_show_view(self):
         super().on_show_view()
         self.bgCamera.viewport = self.camera.viewport
@@ -61,7 +85,11 @@ class Scene1b(BaseView.BaseView):
                 min(self.sam.y, self.mapHeight - halfSamHeight)
             )
 
+            for obj in self.objects:
+                obj.update(dt, self.sam.x, self.sam.y)
+
             self.update_camera(dt)
+            self.transition.update(dt)
         else:
             self.pauseMenu.update(dt)
 
@@ -111,6 +139,7 @@ class Scene1b(BaseView.BaseView):
         )
 
         self.camera.use()
+
         arcade.draw_texture_rect(
             self.street,
             arcade.XYWH(
@@ -121,17 +150,31 @@ class Scene1b(BaseView.BaseView):
             )
         )
 
+        for obj in self.objects:
+            obj.draw()
+
         self.sam.draw()
        
         self.window.default_camera.use()
         self.dialogueBox.draw()
         self.pauseMenu.draw()
         self.ui_manager.draw()
+        self.transition.draw()
         
     def on_key_press(self, key, modifiers):
         if not self.pauseMenu.visible:
             self.dialogueBox.on_key_press(key,modifiers)
             self.sam.on_key_press(key)
+
+            if key == arcade.key.E: #interaction
+                for obj in self.objects:
+                    if obj.isNearby:
+                        if obj.interactionType == "kick":
+                            self.sam.kick(obj.x)
+
+                        obj.interact(self.sam.x)
+                        break
+
         self.pauseMenu.on_key_press(key,modifiers)
     
     def on_key_release(self, key, modifiers):

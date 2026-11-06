@@ -2,9 +2,8 @@ import arcade
 from SoundManager import SoundManager
 from Objects.Sound import Sound
 
-arcade.load_font(
-    r"Assets\fonts\Lato-Regular.ttf"
-)
+arcade.load_font(r"Assets\fonts\LowresPixel-Regular.otf")
+
 class Dialogue():
     def __init__(self, text, textColor = (104,71,53), name = None, nameColor = arcade.color.BLACK, size = 26, speed = 30, sound = SoundManager.narrator):
         self.text = text 
@@ -21,7 +20,7 @@ class DialogBox(arcade.View):
         self.dialogueList = [] ; Dialogue #dialogue queue
         self.currentDialogue = None ; Dialogue #current dialogue
         self.index = 0 #index of char at the dialogue
-        self.font = "Lato"
+        self.font = "Lower Pixel"
         self.textTimer = 0
         self.bgColor = 255,241,214
         self.outlineColor = 104,71,53
@@ -109,13 +108,13 @@ class DialogBox(arcade.View):
                     len(self.currentDialogue.text) #if total is smaller, set index to the end, prevent out of bounds
                 )
                 if self.currentDialogue.text[self.index-1] in ",.!?":
-                    self.textTimer -= 15 #short pause for not words
+                    self.textTimer -= 10 #short pause for not words
                 if self.currentDialogue.text[self.index-1] != " ": #play sound except for space
                     Sound.play(self.currentDialogue.sound)
 
                 self.textTimer -= newChars #keep decimal so dont lose accumulated time
 
-    def getRecbyTime(self):
+    def getRecbyTime(self): #for animation, small to big or big to small
         scale = min(self.currentAnimationTime / self.maxAnimationTime,1)   # 0.0 - 1.0
         left = self.left + self.dialogueWidth / 2 * (1-scale)
         bottom = self.bottom + self.dialogueHeight / 2 * (1-scale)
@@ -134,20 +133,7 @@ class DialogBox(arcade.View):
                 arcade.LBWH(left,bottom,width,height)
             )
 
-            # arcade.draw_lbwh_rectangle_filled(
-            #     left,bottom,
-            #     width, height,
-            #     self.bgColor
-            # )
-            
-            # arcade.draw_lbwh_rectangle_outline(
-            #     left,bottom,
-            #     width, height,
-            #     self.outlineColor,
-            #     border_width=4
-            # )
-
-            if self.currentDialogue != None:
+            if self.currentDialogue != None: #print dialogue
                 visibleText = self.currentDialogue.text[:self.index] #only show from start till index
 
                 arcade.draw_text(
@@ -157,24 +143,11 @@ class DialogBox(arcade.View):
                     self.currentDialogue.textColor,
                     font_name=self.font,
                     font_size=self.currentDialogue.textSize,
-                    width=self.dialogueWidth - 50,
+                    width=self.dialogueWidth - 60,
                     multiline=True,
                 )
 
-                if self.currentDialogue.name != None: #if got name, print name
-                    # arcade.draw_lbwh_rectangle_filled(
-                    #     self.left+25,self.top+25,
-                    #     60+len(self.currentDialogue.name)*10, 50,
-                    #     self.bgColor
-                    # )
-        
-                    # arcade.draw_lbwh_rectangle_outline(
-                    #     self.left+25,self.top+25,
-                    #     60+len(self.currentDialogue.name)*10, 50,
-                    #     self.outlineColor,
-                    #     border_width=4
-                    # )
-
+                if self.currentDialogue.name != None: #print name
                     arcade.draw_texture_rect(
                         self.nameBoxPath,
                         arcade.LBWH(self.left+25,self.top+25,

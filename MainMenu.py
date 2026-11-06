@@ -4,11 +4,14 @@ import BaseView
 
 from UIComponents.Button import Button
 from SoundManager import SoundManager
-
+from UIComponents.Transition import Transition
 
 class MainMenu(BaseView.BaseView):
     def __init__(self):
         super().__init__(arcade.color.LIGHT_PINK)
+
+        self.transition = Transition(1080,720)
+        self.transition.start("fadeIn")
 
         # Background variants
         self.backgrounds = [
@@ -16,6 +19,7 @@ class MainMenu(BaseView.BaseView):
             arcade.load_texture(r"Assets\scenes\MainMenu2.png")
         ]
 
+        self.startGame = False
         self.backgroundIndex = 0
         self.backgroundTimer = 0
         self.backgroundInterval = 1
@@ -57,10 +61,10 @@ class MainMenu(BaseView.BaseView):
 
         @self.startButton.event("on_click")
         def start_game(event):
-            from Scene1b import Scene1b
-            self.window.show_view(
-                Scene1b(arcade.csscolor.LIGHT_PINK)
-            )
+            self.startGame = True
+            if self.transition.type == "fadeOut":
+                return
+            self.transition.start("fadeOut")
 
         @self.settingsButton.event("on_click")
         def settings(event):
@@ -68,7 +72,9 @@ class MainMenu(BaseView.BaseView):
 
         @self.exitButton.event("on_click")
         def exit_game(event):
-            self.window.close()
+            if self.transition.type == "fadeOut":
+                return
+            self.transition.start("fadeOut")
 
     def on_show_view(self):
         super().on_show_view()
@@ -77,19 +83,25 @@ class MainMenu(BaseView.BaseView):
         super().on_hide_view()
 
     def on_update(self, dt):
-        # Change background every 2 seconds
         self.backgroundTimer += dt
 
         if self.backgroundTimer >= self.backgroundInterval:
             self.backgroundTimer -= self.backgroundInterval
-            self.backgroundIndex = (
-                self.backgroundIndex + 1
-            ) % len(self.backgrounds)
+            self.backgroundIndex = (self.backgroundIndex + 1) % 2 #switch between 0 and 1
 
-        # Update button animations and hover sounds
         for button in self.buttons:
             button.update(dt)
 
+        transitionType = self.transition.type
+        self.transition.update(dt)
+
+        if transitionType == "fadeOut" and self.transition.isFinished() and self.startGame:
+            from Scene1a import Scene1a  # Avoid circular import
+            self.window.show_view(Scene1a(arcade.csscolor.LIGHT_PINK))
+            return
+        if transitionType == "fadeOut" and self.transition.isFinished():
+            arcade.get_window().close()
+        
     def on_draw(self):
         super().on_draw()
 
@@ -105,10 +117,12 @@ class MainMenu(BaseView.BaseView):
                 self.WORLD_H
             )
         )
-
+        
         # Buttons use window coordinates (1080 x 720)
         self.window.default_camera.use()
         self.ui_manager.draw()
+        self.transition.draw()
+        
 
 
 if __name__ == "__main__":
