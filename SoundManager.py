@@ -20,10 +20,18 @@ class SoundManager:
     walk = Sound(arcade.load_sound(str(sound_folder / "walk.wav")), 1.0)
     kick = Sound(arcade.load_sound(str(sound_folder / "kick.mp3")), 1.0)
 
+    # scene 4
+    donation = Sound(arcade.load_sound(str(sound_folder / "donation.mp3")), 1.0)
+    click = Sound(arcade.load_sound(str(sound_folder / "click_sound.mp3")), 1.0)
+    desktop = Sound(arcade.load_sound(str(sound_folder / "keyboard_typing.mp3")), 1.0)
+    pos = Sound(arcade.load_sound(str(sound_folder / "pos.mp3")), 1.0)
+    flower = Sound(arcade.load_sound(str(sound_folder / "flower_break.mp3")), 1.0)
+
     # SoundManager.dog.play()
 
     def play_something(sound):
         arcade.play_sound(sound)
+
 
     @staticmethod
     def stop_dog():
