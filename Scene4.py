@@ -47,7 +47,26 @@ class Scene4(BaseView.BaseView):
 
         self.walletFull = arcade.load_texture(str(asset_folder / "fully_open.PNG"))
 
-        self.jail = arcade.load_texture(str(asset_folder / "jail.JPG"))
+        self.jail = arcade.load_texture(str(asset_folder / "jail.PNG"))
+
+        self.policeCatch = arcade.load_texture(str(asset_folder / "police_catch.PNG"))
+
+        # arrest scene hide
+        self.showArrest = False
+
+        # arrest image position
+        self.arrestX = 900
+        self.arrestY = 0
+
+        # arrest image movement
+        self.arrestSpeed = 500
+
+        # final position
+        self.arrestTargetX = 262
+
+        # arrest scene duration
+        self.arrestTimer=0
+        self.arrestDuration=2.0
 
         self.showJail = False
 
@@ -115,6 +134,7 @@ class Scene4(BaseView.BaseView):
         self.paymentFinished = False
         self.paymentSuccess = False
         self.paymentFailed = False
+        self.successDialogueClosed = False
         self.paymentMessage = "Press ENTER to confirm payment"
 
         # Ending dialogue
@@ -265,11 +285,46 @@ class Scene4(BaseView.BaseView):
 
             self.endDialogueBox.update(dt)
 
+            if self.paymentSuccess and self.endDialogueBox.closed:
+                self.successDialogueClosed = True
+                self.endDialogueStarted = False
+
+                print("Payment completed. Objects unlocked.")
+
             # Go to jail after police dialogue closes
             if self.paymentFailed and self.endDialogueBox.closed:
 
-                self.showJail = True
-                self.endDialogueStarted = False
+                self.showArrest=True
+
+                self.arrestX = 650
+                self.arrestTimer=0
+                self.endDialogueStarted=False
+                print("Arrest animation started")
+
+            # arrest scene timer
+        if self.showArrest:
+                # Move arrest image to the center
+            if self.arrestX > self.arrestTargetX:
+
+                self.arrestX -= self.arrestSpeed * dt
+
+                    # Prevent moving beyond target
+                if self.arrestX < self.arrestTargetX:
+                    self.arrestX = self.arrestTargetX
+
+            else:
+
+                    # Start counting after reaching center
+                self.arrestTimer += dt
+
+                        # Switch to jail after 2 seconds
+                if self.arrestTimer >= self.arrestDuration:
+
+                    self.showArrest = False
+                    self.showJail = True
+                    SoundManager.no.play()
+                    print("Jail scene started")
+                
 
 # draw the asset
     def on_draw(self):
@@ -308,7 +363,8 @@ class Scene4(BaseView.BaseView):
                self.window.ctx.scissor = old_scissor
 
         # draw menu
-        arcade.draw_texture_rect(self.menu, arcade.LBWH(0,0,900,500))
+        if self.walletStage in (-1,-2):
+            arcade.draw_texture_rect(self.menu, arcade.LBWH(0,0,900,500))
 
         # draw donation
         arcade.draw_texture_rect(self.donation, arcade.LBWH(0,0,900,500))
@@ -373,34 +429,53 @@ class Scene4(BaseView.BaseView):
         # show money when wallet fully opened
         if self.walletStage == 2:
             self.moneySprites.draw()
-            for amount, (left, right, bottom, top) in self.moneyHitboxes.items():
 
-                arcade.draw_lbwh_rectangle_outline(
-                    left,
-                    bottom,
-                    right - left,
-                    top - bottom,
-                    arcade.color.RED,
-                    border_width=2
-                )
+            remaining = max(0, self.totalPrice - self.totalPaid)
+
+            # show total
+            arcade.draw_text(f"Total to pay: RM {self.totalPrice / 100:.2f}", 450, 465, arcade.color.BLACK, 18, bold=True, anchor_x="center")
+
+            arcade.draw_text(f"Paid: RM {self.totalPaid / 100:.2f}", 450, 435, arcade.color.BLACK, 16, anchor_x="center")
+
+            arcade.draw_text(f"Remaining: RM {remaining / 100:.2f}", 450, 405, arcade.color.BLACK, 18, anchor_x="center")
+            # for amount, (left, right, bottom, top) in self.moneyHitboxes.items():
+
+            #     arcade.draw_lbwh_rectangle_outline(
+            #         left,
+            #         bottom,
+            #         right - left,
+            #         top - bottom,
+            #         arcade.color.RED,
+            #         border_width=2
+            #     )
 
 
 
         if self.endDialogueStarted:
             self.endDialogueBox.draw()
 
+        if self.showArrest:
+
+            arcade.draw_texture_rect(self.policeCatch, arcade.LBWH(self.arrestX, self.arrestY, 376, 500))
+
         if self.showJail:
             arcade.draw_texture_rect(self.jail, arcade.LBWH(0,0,900,500))
+
+        if self.showArrest or self.showJail:
+            return
 
         self.ui_manager.draw()
 
     # mouse click
     def on_mouse_press(self, x, y, button, modifiers):
 
-        if self.showJail:
+        if self.showArrest or self.showJail:
             return
 
-        if self.paymentFinished:
+        if self.paymentFailed:
+            return
+
+        if self.paymentSuccess and not self.successDialogueClosed:
             return
 
         # do not interact with background when dialog open
@@ -477,7 +552,7 @@ class Scene4(BaseView.BaseView):
                 SoundManager.desktop.play()
 
             # menu area
-            elif(230 <= x <= 780 and 365 <= y <= 500):
+            elif((self.walletStage==-1 or (self.walletStage==-2 and self.successDialogueClosed)), 230 <= x <= 780 and 365 <= y <= 500):
                 SoundManager.click.play()
                 self.show_menu_dialog()
 
@@ -541,6 +616,9 @@ class Scene4(BaseView.BaseView):
         if self.dialogOpen:
             return
 
+        if self.showArrest or self.showJail:
+            return
+
         # SPACE - Continue dialogue
         if key == arcade.key.SPACE:
 
@@ -587,6 +665,9 @@ class Scene4(BaseView.BaseView):
                     self.policeX = -80
                     self.policeY = 0
                     self.showPolice = True
+
+                    print("police siren is triggered")
+                    SoundManager.police_siren.play()
 
 
     
