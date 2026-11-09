@@ -17,6 +17,8 @@ class Scene4(BaseView.BaseView):
         # asset folder
         asset_folder = Path(r"C:\Users\USER\Documents\GitHub\IASE-Assginment-G7\Assets\scene4_object")
 
+        self.police_car = arcade.load_texture(str(asset_folder / "police car.PNG"))
+
         # load background
         self.background = arcade.load_texture(str(asset_folder / "Full counter scene.PNG"))
 
@@ -33,7 +35,7 @@ class Scene4(BaseView.BaseView):
 
         self.money_machine = arcade.load_texture(str(asset_folder / "money machine.PNG"))
 
-        self.police_car = arcade.load_texture(str(asset_folder / "police car.PNG"))
+
 
         self.coin = arcade.Sprite(str(asset_folder / "coin.PNG"), scale=1.0)
 
@@ -44,6 +46,10 @@ class Scene4(BaseView.BaseView):
         self.walletHalf = arcade.load_texture(str(asset_folder / "half_open.PNG"))
 
         self.walletFull = arcade.load_texture(str(asset_folder / "fully_open.PNG"))
+
+        self.jail = arcade.load_texture(str(asset_folder / "jail.JPG"))
+
+        self.showJail = False
 
         # wallet state
         # -1=hidden; 0=closed; 1=half open; 2=fully open
@@ -56,6 +62,21 @@ class Scene4(BaseView.BaseView):
         # set cashier position
         self.cashier.center_x=450
         self.cashier.center_y=300
+
+        # window area
+        self.windowLeft = 5
+        self.windowBottom = 220
+        self.windowWidth = 225
+        self.windowHeight = 170
+
+
+        # police car size
+        self.policeWidth = self.police_car.width
+        self.policeHeight = self.police_car.height
+
+        # police car position inside window
+        self.policeX = 0
+        self.policeY = 0
 
         # coin initially hidden
         self.showCoin = False
@@ -72,6 +93,38 @@ class Scene4(BaseView.BaseView):
         # prevent duplicate 
         self.dialogOpen=False
 
+        self.policeDialogueShown = False
+
+        # payment system
+        self.totalPrice = 1500
+        self.totalPaid = 0
+
+        # money values in sen
+        self.moneyValues = {
+            "RM 5": 500,
+            "RM 10": 1000,
+            "RM 50": 5000,
+            "RM 100": 10000,
+            "5 sen": 5,
+            "10 sen": 10,
+            "20 sen": 20,
+            "50 sen": 50
+        }
+
+                # Payment result
+        self.paymentFinished = False
+        self.paymentSuccess = False
+        self.paymentFailed = False
+        self.paymentMessage = "Press ENTER to confirm payment"
+
+        # Ending dialogue
+        self.endDialogueBox = DialogBox()
+        self.endDialogueStarted = False
+
+        # Police animation
+        self.showPolice = False
+        self.policeSpeed = 120
+
         self.dialogueBox = DialogBox()
 
         self.dialog = [Dialogue("Welcome to Gourmet Bar!", name="Cashier"),
@@ -84,6 +137,7 @@ class Scene4(BaseView.BaseView):
 
         # money sprites
         self.moneySprites = arcade.SpriteList()
+        
 
         # amount and file name
         moneyFiles = [("RM 5", "rm5.PNG"),
@@ -117,20 +171,24 @@ class Scene4(BaseView.BaseView):
 
             self.moneySprites.append(sprite)
 
-            self.moneyHitboxes = {
-                "RM 5":   (125, 395, 190, 270),
-                "RM 10":  (425, 685, 190, 270),
-                "RM 50":  (125, 395, 40, 185),
-                "RM 100": (425, 685, 40, 185),
+        self.moneyHitboxes = {
+            # Banknotes - left and middle
+            "RM 100":   (125, 330, 145, 225),
+            "RM 10":  (360, 555, 145, 225),
+            "RM 50":  (125, 330, 40, 115),
+            "RM 5": (360, 555, 40, 115),
 
-                "5 sen":  (735, 825, 180, 285),
-                "10 sen": (835, 925, 180, 285),
-                "20 sen": (735, 825, 40, 170),
-                "50 sen": (835, 925, 40, 170)
-            }
+            # Coins - right side
+            "50 sen":  (605, 675, 140, 215), 
+            "20 sen": (690, 765, 140, 215),
+            "10 sen": (615, 675, 55, 115),
+            "5 sen": (700, 760, 55, 115)
+        }
 
         # drag state
         self.draggedMoney = None
+        self.moneyStartX = 450
+        self.moneyStartY = 250
 
         # # avoid dialog duplicate
         # self.dialogOpen = False
@@ -170,6 +228,49 @@ class Scene4(BaseView.BaseView):
             self.walletStage = 0
             print("Wallet appeared")
 
+        # Move police car after payment failed
+        if self.paymentFailed and self.showPolice:
+
+            # Move police car to the right
+            self.policeX += self.policeSpeed * dt
+
+            # Police car finished passing the window
+            if self.policeX >= 230:
+
+                self.showPolice = False
+
+                # Show police dialogue only once
+                if not self.policeDialogueShown:
+
+                    self.endDialogueBox.addDialog(
+                        Dialogue(
+                            "You don't have enough money!",
+                            name="Police"
+                        )
+                    )
+
+                    self.endDialogueBox.addDialog(
+                        Dialogue(
+                            "You are under arrest!",
+                            name="Police"
+                        )
+                    )
+
+                    self.policeDialogueShown = True
+                    self.endDialogueStarted = True
+
+
+        # Update ending dialogue
+        if self.endDialogueStarted:
+
+            self.endDialogueBox.update(dt)
+
+            # Go to jail after police dialogue closes
+            if self.paymentFailed and self.endDialogueBox.closed:
+
+                self.showJail = True
+                self.endDialogueStarted = False
+
 # draw the asset
     def on_draw(self):
         super().on_draw()
@@ -177,6 +278,34 @@ class Scene4(BaseView.BaseView):
         # draw background
         # left, buttom, width, height
         arcade.draw_texture_rect(self.background, arcade.LBWH(0,0,900,500))
+
+        if self.showPolice:
+
+            # # # save previous clipping area
+            old_scissor = self.window.ctx.scissor
+
+            # # # Clip drawing to the window rectangle
+            self.window.ctx.scissor=(
+                self.windowLeft,
+                self.windowBottom,
+                self.windowWidth,
+                self.windowHeight
+            )
+
+            try:
+
+                arcade.draw_texture_rect(self.police_car,
+                        arcade.LBWH(
+                            self.policeX,
+                            self.policeY,
+                            900,
+                            500
+                        )
+                )
+
+            finally:
+            #     # restore
+               self.window.ctx.scissor = old_scissor
 
         # draw menu
         arcade.draw_texture_rect(self.menu, arcade.LBWH(0,0,900,500))
@@ -201,8 +330,8 @@ class Scene4(BaseView.BaseView):
 
         # draw police car
         # police car hide first
-        if self.showPolice:
-            arcade.draw_texture_rect(self.police_car, arcade.LBWH(0,0,900,500))
+        # if self.showPolice:
+        #     arcade.draw_texture_rect(self.police_car, arcade.LBWH(0,0,900,500))
 
         # 
         arcade.draw_text(self.message, 300, 80, arcade.color.WHITE, 20)
@@ -244,11 +373,35 @@ class Scene4(BaseView.BaseView):
         # show money when wallet fully opened
         if self.walletStage == 2:
             self.moneySprites.draw()
+            for amount, (left, right, bottom, top) in self.moneyHitboxes.items():
+
+                arcade.draw_lbwh_rectangle_outline(
+                    left,
+                    bottom,
+                    right - left,
+                    top - bottom,
+                    arcade.color.RED,
+                    border_width=2
+                )
+
+
+
+        if self.endDialogueStarted:
+            self.endDialogueBox.draw()
+
+        if self.showJail:
+            arcade.draw_texture_rect(self.jail, arcade.LBWH(0,0,900,500))
 
         self.ui_manager.draw()
 
     # mouse click
     def on_mouse_press(self, x, y, button, modifiers):
+
+        if self.showJail:
+            return
+
+        if self.paymentFinished:
+            return
 
         # do not interact with background when dialog open
         # avoid dialog open and interact with the things
@@ -338,18 +491,19 @@ class Scene4(BaseView.BaseView):
             #     SoundManager.pos.play()
 
     def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
+        if self.paymentFinished:
+            return
+        
+        # Only drag when left mouse button is held
+        if not (buttons & arcade.MOUSE_BUTTON_LEFT):
+            return
+
+        # Check whether money is selected
         if self.draggedMoney is not None:
 
-            # Move by mouse displacement
+            # Move money with mouse movement
             self.draggedMoney.center_x += dx
             self.draggedMoney.center_y += dy
-
-            print(
-                "Dragging:",
-                self.draggedMoney.amount,
-                self.draggedMoney.center_x,
-                self.draggedMoney.center_y
-            )
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button != arcade.MOUSE_BUTTON_LEFT:
@@ -358,30 +512,83 @@ class Scene4(BaseView.BaseView):
         if self.draggedMoney is not None:
 
             # Check cashier drop area
-            if 450 <= x <= 680 and 260 <= y <= 440:
+            if 350 <= x <= 600 and 270 <= y <= 420:
 
                 print("Money given:", self.draggedMoney.amount)
+
+                # get the money value
+                moneyValue = self.moneyValues[self.draggedMoney.amount]
+
+                # calculate total paid
+                self.totalPaid += moneyValue
+                print("Total Paid: RM", self.totalPaid / 100)
 
                 # Remove money
                 self.moneySprites.remove(self.draggedMoney)
 
             else:
                 # Return money to original position
-                self.draggedMoney.center_x = 450
-                self.draggedMoney.center_y = 250
+                self.draggedMoney.center_x = self.moneyStartX
+                self.draggedMoney.center_y = self.moneyStartY
+                print("Money returned to wallet")
 
             # Clear selection
             self.draggedMoney = None 
 
     def on_key_press(self, key, modifiers):
 
-        # ignore whether menu or history popup
+        # Ignore input when Menu / History popup is open
         if self.dialogOpen:
             return
-        
-        # press SPACE to play dog sound
-        if key==arcade.key.SPACE:
-            self.dialogueBox.on_key_press(key, modifiers)
+
+        # SPACE - Continue dialogue
+        if key == arcade.key.SPACE:
+
+            if self.endDialogueStarted:
+                self.endDialogueBox.on_key_press(key, modifiers)
+            else:
+                self.dialogueBox.on_key_press(key, modifiers)
+
+            return
+
+        # ENTER - Confirm payment
+        if key == arcade.key.ENTER:
+
+            if self.walletStage == 2 and not self.paymentFinished:
+
+                self.paymentFinished = True
+
+                # Hide wallet after payment
+                self.walletStage = -2
+
+                # Enough money
+                if self.totalPaid >= self.totalPrice:
+
+                    self.paymentSuccess = True
+                    self.paymentMessage = "Payment Successful!"
+
+                    # Happy cashier dialogue
+                    self.endDialogueBox.addDialog(
+                        Dialogue(
+                            "Thank you! See you again!",
+                            name="Cashier"
+                        )
+                    )
+
+                    self.endDialogueStarted = True
+
+                # Not enough money
+                else:
+
+                    self.paymentFailed = True
+                    self.paymentMessage = "Not enough money!"
+
+                    # Start police car animation
+                    self.policeX = -80
+                    self.policeY = 0
+                    self.showPolice = True
+
+
     
     def on_key_release(self, key, modifiers):
         return
