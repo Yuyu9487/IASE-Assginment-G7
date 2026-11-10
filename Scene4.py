@@ -55,11 +55,19 @@ class Scene4(BaseView.BaseView):
         self.showArrest = False
 
         # arrest image position
-        self.arrestX = 900
+        self.arrestX = 650
         self.arrestY = 0
 
         # arrest image movement
         self.arrestSpeed = 500
+        self.arrestRotateSpeed = 720
+
+        # rotation angle
+        self.arrestAngle = 0
+
+        # animation stage
+        # 0=spine in; 1=stay; 2=spin out
+        self.arrestStage = 0
 
         # final position
         self.arrestTargetX = 262
@@ -81,6 +89,14 @@ class Scene4(BaseView.BaseView):
         # set cashier position
         self.cashier.center_x=450
         self.cashier.center_y=300
+
+        # cashier movement when police arrest
+        self.cashierSpeed = 250
+        self.cashierTargetX = 150
+
+        # cashier ori position
+        self.cashierOriginalX = 450
+        self.cashierReturnSpeed = 400
 
         # window area
         self.windowLeft = 5
@@ -210,17 +226,6 @@ class Scene4(BaseView.BaseView):
         self.moneyStartX = 450
         self.moneyStartY = 250
 
-        # # avoid dialog duplicate
-        # self.dialogOpen = False
-
-        # # dialog below
-        # self.showDialogue = True
-        # self.dialogueList = ["Welcome to Gourmet Bar!",
-        #                      "Hope you enjoy your food.",
-        #                      "Please proceed to payment when you are ready."]
-        # self.dialogueIndex = 0
-
-
     def on_show_view(self):
         super().on_show_view()
 
@@ -298,31 +303,82 @@ class Scene4(BaseView.BaseView):
 
                 self.arrestX = 650
                 self.arrestTimer=0
+
+                # start spin in
+                self.arrestStage = 0
+                self.arrestTimer = 0
+
                 self.endDialogueStarted=False
+                SoundManager.moving.play()
                 print("Arrest animation started")
 
             # arrest scene timer
         if self.showArrest:
-                # Move arrest image to the center
-            if self.arrestX > self.arrestTargetX:
+            # Stage 0: Spin In
+            if self.arrestStage == 0:
 
+                # move cashier to left
+                if self.cashier.center_x > self.cashierTargetX:
+                    self.cashier.center_x -= self.cashierSpeed * dt
+
+                    # stop at target position
+                    if self.cashier.center_x < self.cashierTargetX:
+                        self.cashier.center_x = self.cashierTargetX
+
+                # Move from right to center
                 self.arrestX -= self.arrestSpeed * dt
 
-                    # Prevent moving beyond target
-                if self.arrestX < self.arrestTargetX:
+                # Rotate while moving
+                self.arrestAngle += self.arrestRotateSpeed * dt
+
+                if self.arrestX <= self.arrestTargetX:
+
                     self.arrestX = self.arrestTargetX
+                    self.arrestAngle = 0
+                    self.arrestStage = 1
+                    self.arrestTimer = 0
 
-            else:
+            # Stage 1: Stay in center
+            elif self.arrestStage == 1:
 
-                    # Start counting after reaching center
                 self.arrestTimer += dt
 
-                        # Switch to jail after 2 seconds
                 if self.arrestTimer >= self.arrestDuration:
+
+                    self.arrestStage = 2
+
+            # Stage 2: Spin Out
+            elif self.arrestStage == 2:
+
+                # Move back to the right
+                self.arrestX += self.arrestSpeed * dt
+
+                # Rotate while leaving
+                self.arrestAngle -= self.arrestRotateSpeed * dt
+
+                # Cashier moves back to original position
+                if self.cashier.center_x < self.cashierOriginalX:
+
+                    self.cashier.center_x += self.cashierReturnSpeed * dt
+
+                    # Stop at original position
+                    if self.cashier.center_x > self.cashierOriginalX:
+                        self.cashier.center_x = self.cashierOriginalX
+
+                    SoundManager.moving.play()
+
+                # Wait until both movements finish
+                if (
+                    self.arrestX >= 900
+                    and self.cashier.center_x >= self.cashierOriginalX
+                ):
 
                     self.showArrest = False
                     self.showJail = True
+
+                    # Play jail sound once
                     SoundManager.no.play()
+
                     print("Jail scene started")
                 
 
@@ -372,11 +428,11 @@ class Scene4(BaseView.BaseView):
         # draw flower
         arcade.draw_texture_rect(self.flower, arcade.LBWH(0,0,900,500))
 
-        # draw history
-        arcade.draw_texture_rect(self.history, arcade.LBWH(0,0,900,500))
-
         # draw cashier
         arcade.draw_sprite(self.cashier)
+
+        # draw history
+        arcade.draw_texture_rect(self.history, arcade.LBWH(0,0,900,500))
 
         # # draw money maachine
         # arcade.draw_texture_rect(self.money_machine, arcade.LBWH(0,0,900,500))
@@ -384,30 +440,11 @@ class Scene4(BaseView.BaseView):
         # draw desktop
         arcade.draw_texture_rect(self.desktop, arcade.LBWH(0,0,900,500))
 
-        # draw police car
-        # police car hide first
-        # if self.showPolice:
-        #     arcade.draw_texture_rect(self.police_car, arcade.LBWH(0,0,900,500))
-
-        # 
         arcade.draw_text(self.message, 300, 80, arcade.color.WHITE, 20)
 
         # draw coin only when click
         if self.showCoin:
             arcade.draw_sprite(self.coin)
-
-        # # cashier talking
-        # if self.showDialogue:
-        #     arcade.draw_lbwh_rectangle_filled(50,20,800,110, (247,231,207,245))
-
-        #     # border
-        #     arcade.draw_lbwh_rectangle_outline(50,20,800,110,(105,65,43), border_width=3)
-
-        #     # draw current dialogue
-        #     arcade.draw_text(self.dialogueList[self.dialogueIndex], 75, 55, (70, 45, 30), 16, font_name="Georgia")
-
-        #     # show continue instruction
-        #     arcade.draw_text("Click to continue >>", 650, 35, (105, 65, 43), 12, font_name="Georgia")
 
         # draw cashier box
         self.dialogueBox.draw()
@@ -438,25 +475,13 @@ class Scene4(BaseView.BaseView):
             arcade.draw_text(f"Paid: RM {self.totalPaid / 100:.2f}", 450, 435, arcade.color.BLACK, 16, anchor_x="center")
 
             arcade.draw_text(f"Remaining: RM {remaining / 100:.2f}", 450, 405, arcade.color.BLACK, 18, anchor_x="center")
-            # for amount, (left, right, bottom, top) in self.moneyHitboxes.items():
-
-            #     arcade.draw_lbwh_rectangle_outline(
-            #         left,
-            #         bottom,
-            #         right - left,
-            #         top - bottom,
-            #         arcade.color.RED,
-            #         border_width=2
-            #     )
-
-
 
         if self.endDialogueStarted:
             self.endDialogueBox.draw()
 
         if self.showArrest:
 
-            arcade.draw_texture_rect(self.policeCatch, arcade.LBWH(self.arrestX, self.arrestY, 376, 500))
+            arcade.draw_texture_rect(self.policeCatch, arcade.LBWH(self.arrestX, self.arrestY, 376, 500), angle=self.arrestAngle)
 
         if self.showJail:
             arcade.draw_texture_rect(self.jail, arcade.LBWH(0,0,900,500))
@@ -500,6 +525,8 @@ class Scene4(BaseView.BaseView):
 
                             print("Selected:", money.amount)
 
+                            SoundManager.money_click.play()
+
                             return
                 
                 # open wallet
@@ -515,18 +542,6 @@ class Scene4(BaseView.BaseView):
             if 25 <= x <= 875 and 25 <= y <= 175:
                 return
             
-
-        # # Handle dialogue click
-        # if button == arcade.MOUSE_BUTTON_LEFT:
-
-        #     if self.showDialogue and 50 <= x <= 850 and 20 <= y <= 130:
-
-        #         self.dialogueIndex += 1
-
-        #         if self.dialogueIndex >= len(self.dialogueList):
-        #             self.showDialogue = False
-
-        #         return
         
         # only respond to left mouse click
         if button == arcade.MOUSE_BUTTON_LEFT:
@@ -561,9 +576,7 @@ class Scene4(BaseView.BaseView):
                 SoundManager.click.play()
                 self.show_history_dialog()
 
-            # # money machine area
-            # elif(440 <= x <= 560 and 145 <= y <= 270):
-            #     SoundManager.pos.play()
+
 
     def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
         if self.paymentFinished:
