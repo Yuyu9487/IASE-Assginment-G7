@@ -26,6 +26,8 @@ class SoundManager:
     desktop = Sound(arcade.load_sound(str(sound_folder / "keyboard_typing.mp3")), 1.0)
     pos = Sound(arcade.load_sound(str(sound_folder / "pos.mp3")), 1.0)
     flower = Sound(arcade.load_sound(str(sound_folder / "flower_break.mp3")), 1.0)
+    police_siren = Sound(arcade.load_sound(str(sound_folder / "police siren.mp3")), 1.0)
+    no = Sound(arcade.load_sound(str(sound_folder / "no.mp3")), 1.0)
 
     # SoundManager.dog.play()
 
