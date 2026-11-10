@@ -28,6 +28,8 @@ class SoundManager:
     flower = Sound(arcade.load_sound(str(sound_folder / "flower_break.mp3")), 1.0)
     police_siren = Sound(arcade.load_sound(str(sound_folder / "police siren.mp3")), 1.0)
     no = Sound(arcade.load_sound(str(sound_folder / "no.mp3")), 1.0)
+    money_click = Sound(arcade.load_sound(str(sound_folder / "money_click.mp3")), 1.0)
+    moving = Sound(arcade.load_sound(str(sound_folder / "moving.mp3")), 1.0)
 
     # SoundManager.dog.play()
 
