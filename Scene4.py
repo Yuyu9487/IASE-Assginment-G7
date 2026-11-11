@@ -5,11 +5,14 @@ import BaseView
 from SoundManager import SoundManager
 from pathlib import Path
 from UIComponents.CharacterDialog import DialogBox, Dialogue
+from UIComponents.Pause import Pause
 
-
+# class: wallet, payment, police, restaurantObjects, scene4
 class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
+
+        self.pauseMenu = Pause(self.ui_manager)
 
         # store message for mouse in\nteraction
         self.message=""
@@ -51,46 +54,52 @@ class Scene4(BaseView.BaseView):
 
         self.policeCatch = arcade.load_texture(str(asset_folder / "police_catch.PNG"))
 
-        # arrest scene hide
+        # police arrest scene hide
         self.showArrest = False
 
-        # arrest image position
+        # police arrest image position
         self.arrestX = 650
         self.arrestY = 0
 
-        # arrest image movement
+        # police arrest image movement
         self.arrestSpeed = 500
         self.arrestRotateSpeed = 720
 
-        # rotation angle
+        # police rotation angle
         self.arrestAngle = 0
 
-        # animation stage
+        # police animation stage
         # 0=spine in; 1=stay; 2=spin out
         self.arrestStage = 0
 
-        # final position
+        # police final position
         self.arrestTargetX = 262
 
-        # arrest scene duration
+        # police arrest scene duration
         self.arrestTimer=0
         self.arrestDuration=2.0
 
+        # police jail image
         self.showJail = False
 
         # wallet state
         # -1=hidden; 0=closed; 1=half open; 2=fully open
         self.walletStage= -1
 
-        # set initial position
+        # show closed wallet after confirming payment
+        self.showClosingWallet = False
+        self.closingWalletTimer = 0
+        self.closingWalletDuration = 1.0
+
+        # wallet set coin initial position
         self.coin.center_x=450
         self.coin.center_y=250
 
-        # set cashier position
+        # scene4 set cashier position
         self.cashier.center_x=450
         self.cashier.center_y=300
 
-        # cashier movement when police arrest
+        # scene4 cashier movement when police arrest
         self.cashierSpeed = 250
         self.cashierTargetX = 150
 
@@ -98,12 +107,11 @@ class Scene4(BaseView.BaseView):
         self.cashierOriginalX = 450
         self.cashierReturnSpeed = 400
 
-        # window area
+        # scene4 window area
         self.windowLeft = 5
         self.windowBottom = 220
         self.windowWidth = 225
         self.windowHeight = 170
-
 
         # police car size
         self.policeWidth = self.police_car.width
@@ -113,28 +121,28 @@ class Scene4(BaseView.BaseView):
         self.policeX = 0
         self.policeY = 0
 
-        # coin initially hidden
+        # wallet coin initially hidden
         self.showCoin = False
 
-        # coin falling animation
+        # wallet coin falling animation
         self.coinFalling=False
 
-        # falling speed
+        # wallet falling speed
         self.coinSpeed=150
 
         # police car hidden
         self.showPolice = False
 
-        # prevent duplicate 
+        # police prevent duplicate 
         self.dialogOpen=False
 
         self.policeDialogueShown = False
 
-        # payment system
+        # wallet payment system
         self.totalPrice = 1500
         self.totalPaid = 0
 
-        # money values in sen
+        # wallet money values in sen
         self.moneyValues = {
             "RM 5": 500,
             "RM 10": 1000,
@@ -146,14 +154,14 @@ class Scene4(BaseView.BaseView):
             "50 sen": 50
         }
 
-                # Payment result
+        # wallet Payment result
         self.paymentFinished = False
         self.paymentSuccess = False
         self.paymentFailed = False
         self.successDialogueClosed = False
         self.paymentMessage = "Press ENTER to confirm payment"
 
-        # Ending dialogue
+        # wallet Ending dialogue
         self.endDialogueBox = DialogBox()
         self.endDialogueStarted = False
 
@@ -161,6 +169,7 @@ class Scene4(BaseView.BaseView):
         self.showPolice = False
         self.policeSpeed = 120
 
+        # scene4
         self.dialogueBox = DialogBox()
 
         self.dialog = [Dialogue("Welcome to Gourmet Bar!", name="Cashier"),
@@ -171,11 +180,10 @@ class Scene4(BaseView.BaseView):
         for dialogue in self.dialog:
             self.dialogueBox.addDialog(dialogue)
 
-        # money sprites
+        # wallet money sprites
         self.moneySprites = arcade.SpriteList()
         
-
-        # amount and file name
+        # wallet amount and file name
         moneyFiles = [("RM 5", "rm5.PNG"),
                       ("RM 10", "rm10.PNG"),
                       ("RM 50", "rm50.PNG"),
@@ -185,7 +193,7 @@ class Scene4(BaseView.BaseView):
                       ("20 sen", "20sen.PNG"),
                       ("50 sen", "50sen.PNG")]
 
-        # position of money
+        # wallet position of money
         moneyPositions = [(450, 250),
                           (450, 250),
                           (450, 250),
@@ -195,7 +203,7 @@ class Scene4(BaseView.BaseView):
                           (450, 250),
                           (450, 250)]
 
-
+        # wallet zip money 
         for(amount, filename), (x,y) in zip(moneyFiles, moneyPositions):
             sprite = arcade.Sprite(str(asset_folder / filename), scale=1.0)
 
@@ -221,7 +229,7 @@ class Scene4(BaseView.BaseView):
             "5 sen": (700, 760, 55, 115)
         }
 
-        # drag state
+        # wallet drag state
         self.draggedMoney = None
         self.moneyStartX = 450
         self.moneyStartY = 250
@@ -233,7 +241,57 @@ class Scene4(BaseView.BaseView):
         super().on_hide_view()
 
     def on_update(self, dt):
-        # check whether coin is falling
+
+        if self.pauseMenu.visible:
+            self.pauseMenu.update(dt)
+            return
+
+        # Show closed wallet before payment result
+        if self.showClosingWallet:
+
+            self.closingWalletTimer += dt
+
+            # Wait until closed wallet display finishes
+            if self.closingWalletTimer >= self.closingWalletDuration:
+
+                self.showClosingWallet = False
+
+                # Payment successful
+                if self.totalPaid >= self.totalPrice:
+
+                    self.paymentSuccess = True
+                    self.paymentMessage = "Payment Successful!"
+
+                    # Cashier thank you dialogue
+                    self.endDialogueBox.addDialog(
+                        Dialogue(
+                            "Thank you! See you again!",
+                            name="Cashier"
+                        )
+                    )
+
+                    self.endDialogueStarted = True
+
+                # Payment failed
+                else:
+
+                    self.paymentFailed = True
+                    self.paymentMessage = "Not enough money!"
+
+                    # Start police car animation
+                    self.policeX = -80
+                    self.policeY = 0
+                    self.showPolice = True
+
+                    print("police siren is triggered")
+                    SoundManager.police_siren.play()
+
+            # Do not update other game animations
+            # while the closed wallet is displayed
+            return
+
+        
+        # wallet check whether coin is falling
         if self.coinFalling:
             # move coin downward
             self.coin.center_y -= self.coinSpeed * dt
@@ -244,7 +302,6 @@ class Scene4(BaseView.BaseView):
                 # hide coin
                 self.showCoin=True
                 self.coin.center_y=175
-
 
         self.dialogueBox.update(dt)
 
@@ -312,7 +369,7 @@ class Scene4(BaseView.BaseView):
                 SoundManager.moving.play()
                 print("Arrest animation started")
 
-            # arrest scene timer
+        # arrest scene timer
         if self.showArrest:
             # Stage 0: Spin In
             if self.arrestStage == 0:
@@ -381,9 +438,8 @@ class Scene4(BaseView.BaseView):
 
                     print("Jail scene started")
                 
-
-# draw the asset
     def on_draw(self):
+
         super().on_draw()
 
         # draw background
@@ -415,7 +471,7 @@ class Scene4(BaseView.BaseView):
                 )
 
             finally:
-            #     # restore
+               # restore
                self.window.ctx.scissor = old_scissor
 
         # draw menu
@@ -476,23 +532,33 @@ class Scene4(BaseView.BaseView):
 
             arcade.draw_text(f"Remaining: RM {remaining / 100:.2f}", 450, 405, arcade.color.BLACK, 18, anchor_x="center")
 
+        # draw closed wallet before payment result
+        if self.showClosingWallet:
+            arcade.draw_texture_rect(self.walletClosed, arcade.LBWH(0,0,900,500))
+
+        # end police dialogue
         if self.endDialogueStarted:
             self.endDialogueBox.draw()
 
         if self.showArrest:
-
             arcade.draw_texture_rect(self.policeCatch, arcade.LBWH(self.arrestX, self.arrestY, 376, 500), angle=self.arrestAngle)
 
         if self.showJail:
             arcade.draw_texture_rect(self.jail, arcade.LBWH(0,0,900,500))
 
-        if self.showArrest or self.showJail:
-            return
+        self.window.default_camera.use()
+        self.pauseMenu.draw()
 
         self.ui_manager.draw()
 
     # mouse click
     def on_mouse_press(self, x, y, button, modifiers):
+
+        if self.pauseMenu.visible:
+            return
+
+        if self.showClosingWallet:
+            return
 
         if self.showArrest or self.showJail:
             return
@@ -522,8 +588,6 @@ class Scene4(BaseView.BaseView):
                         if left <= x <= right and bottom <= y <= top:
 
                             self.draggedMoney = money
-
-                            print("Selected:", money.amount)
 
                             SoundManager.money_click.play()
 
@@ -567,7 +631,7 @@ class Scene4(BaseView.BaseView):
                 SoundManager.desktop.play()
 
             # menu area
-            elif((self.walletStage==-1 or (self.walletStage==-2 and self.successDialogueClosed)), 230 <= x <= 780 and 365 <= y <= 500):
+            elif((self.walletStage==-1 or (self.walletStage==-2 and self.successDialogueClosed))and 230 <= x <= 780 and 365 <= y <= 500):
                 SoundManager.click.play()
                 self.show_menu_dialog()
 
@@ -576,9 +640,11 @@ class Scene4(BaseView.BaseView):
                 SoundManager.click.play()
                 self.show_history_dialog()
 
-
-
     def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
+
+        if self.pauseMenu.visible:
+            return
+        
         if self.paymentFinished:
             return
         
@@ -594,6 +660,10 @@ class Scene4(BaseView.BaseView):
             self.draggedMoney.center_y += dy
 
     def on_mouse_release(self, x, y, button, modifiers):
+
+        if self.pauseMenu.visible:
+            return
+        
         if button != arcade.MOUSE_BUTTON_LEFT:
             return
 
@@ -611,8 +681,11 @@ class Scene4(BaseView.BaseView):
                 self.totalPaid += moneyValue
                 print("Total Paid: RM", self.totalPaid / 100)
 
-                # Remove money
-                self.moneySprites.remove(self.draggedMoney)
+                # return money to wallet
+                self.draggedMoney.center_x = self.moneyStartX
+                self.draggedMoney.center_y = self.moneyStartY
+
+                print("Money returned. Can be used again!")
 
             else:
                 # Return money to original position
@@ -624,6 +697,11 @@ class Scene4(BaseView.BaseView):
             self.draggedMoney = None 
 
     def on_key_press(self, key, modifiers):
+
+        self.pauseMenu.on_key_press(key, modifiers)
+
+        if self.pauseMenu.visible:
+            return
 
         # Ignore input when Menu / History popup is open
         if self.dialogOpen:
@@ -652,38 +730,13 @@ class Scene4(BaseView.BaseView):
                 # Hide wallet after payment
                 self.walletStage = -2
 
-                # Enough money
-                if self.totalPaid >= self.totalPrice:
+                # show closed wallet first
+                self.showClosingWallet = True
+                self.closingWalletTimer = 0
+                print("showing closed wallet before payment result")
 
-                    self.paymentSuccess = True
-                    self.paymentMessage = "Payment Successful!"
+            return
 
-                    # Happy cashier dialogue
-                    self.endDialogueBox.addDialog(
-                        Dialogue(
-                            "Thank you! See you again!",
-                            name="Cashier"
-                        )
-                    )
-
-                    self.endDialogueStarted = True
-
-                # Not enough money
-                else:
-
-                    self.paymentFailed = True
-                    self.paymentMessage = "Not enough money!"
-
-                    # Start police car animation
-                    self.policeX = -80
-                    self.policeY = 0
-                    self.showPolice = True
-
-                    print("police siren is triggered")
-                    SoundManager.police_siren.play()
-
-
-    
     def on_key_release(self, key, modifiers):
         return
 
