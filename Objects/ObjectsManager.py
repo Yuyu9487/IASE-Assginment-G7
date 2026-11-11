@@ -55,4 +55,7 @@ class ObjectsManager():
         return
 
     def draw(self):
-        return
+        for i in range(0, len(self.interactable_objects)):
+            self.interactable_objects[i].draw()
+        for i in range(0, len(self.static_objects)):
+            self.static_objects[i].draw()
