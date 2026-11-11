@@ -12,17 +12,19 @@ class ObjectsManager():
         if isinstance(new_object, InteractableObject):
             inserted = False
             for i in range(0, len(self.interactable_objects)):
-                if new_object.layer > self.interactable_objects[i].layer:
+                if new_object.layer <= self.interactable_objects[i].layer:
                     self.interactable_objects.insert(i, new_object)
                     inserted = True
+                    break
             if not inserted:
                 self.interactable_objects.append(new_object)
         else:
             inserted = False
             for i in range(0, len(self.static_objects)):
-                if new_object.layer > self.static_objects[i].layer:
+                if new_object.layer <= self.static_objects[i].layer:
                     self.static_objects.insert(i, new_object)
                     inserted = True
+                    break
             if not inserted:
                 self.static_objects.append(new_object)
 
