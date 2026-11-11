@@ -19,7 +19,17 @@ import random
 
 import arcade
 
+from Objects.Scene2.Common import Button
+
 CUP_IMAGE = "Assets/Scene2_Object/Cup.png"
+# bomb body with its fuse
+BOMB = arcade.load_texture("Assets/Scene2_Object/Bomb.png")
+# fork, tines pointing up
+FORK = arcade.load_texture("Assets/Scene2_Object/Fork.png")
+# knife, tip pointing right
+KNIFE = arcade.load_texture("Assets/Scene2_Object/Knife.png")
+# red dashed laser WARNING line (vertical), stretched across the playfield
+LASER_DASHED = arcade.load_texture("Assets/Scene2_Object/Laser_Dashed.png")
 
 FOOD_TIME = 45.0         # seconds to survive until the food arrives
 MAX_LIVES = 4
@@ -27,6 +37,9 @@ CUP_HEIGHT = 50          # cup size on screen (world units)
 CUP_RADIUS = 13          # hit circle - a bit smaller than the picture, so it feels fair
 SPEED = 240              # cup speed (world units / second)
 INVULNERABLE = 1.4       # seconds of blinking after a hit
+BOMB_H = 36              # bomb picture height on screen (world units)
+CUTLERY_LEN = 42         # fork / knife length on screen
+LASER_W = 10             # thickness of the dashed warning line
 
 RED = (235, 55, 75)
 CYAN = (90, 225, 255)
@@ -59,32 +72,15 @@ def draw_heart(cx, cy, size, filled, alpha=255):
         arcade.draw_polygon_outline(pts, (*RED, alpha), 2)
 
 
-def _rot(points, ang, cx, cy):
-    c, s = math.cos(ang), math.sin(ang)
-    return [(cx + x * c - y * s, cy + x * s + y * c) for x, y in points]
-
-
 def _seg_dist(px, py, ax, ay, bx, by):
     abx, aby = bx - ax, by - ay
     t = max(0.0, min(1.0, ((px - ax) * abx + (py - ay) * aby) / max(1e-6, abx * abx + aby * aby)))
     return math.hypot(px - (ax + abx * t), py - (ay + aby * t))
 
 
-class GameButton:
-    def __init__(self, text, x, y, w=150, h=40):
-        self.x, self.y, self.w, self.h = x, y, w, h
-        self.hover = False
-        self.label = arcade.Text(text, x, y, (20, 25, 40), 16, anchor_x="center",
-                                 anchor_y="center", bold=True)
-
-    def contains(self, px, py):
-        return abs(px - self.x) <= self.w / 2 and abs(py - self.y) <= self.h / 2
-
-    def draw(self):
-        l, r, b, t = self.x - self.w / 2, self.x + self.w / 2, self.y - self.h / 2, self.y + self.h / 2
-        arcade.draw_lrbt_rectangle_filled(l, r, b, t, (130, 240, 255) if self.hover else CYAN)
-        arcade.draw_lrbt_rectangle_outline(l, r, b, t, WHITE, 2)
-        self.label.draw()
+# look of the Retry / Continue buttons (cyan with a white outline)
+BUTTON_STYLE = dict(w=150, h=40, fill=CYAN, hover_fill=(130, 240, 255), outline=WHITE,
+                    text_color=(20, 25, 40), text_size=16)
 
 
 # ---------------------------------------------------------------- the game
@@ -105,6 +101,10 @@ class CupDodge:
         self.cup.scale = CUP_HEIGHT / self.cup.texture.height
         self.cup_list = arcade.SpriteList()
         self.cup_list.append(self.cup)
+        # bomb / fork / knife pictures, made small once with scale (moved and turned before each draw)
+        self.bomb = arcade.Sprite(BOMB, scale=BOMB_H / BOMB.height)
+        self.fork = arcade.Sprite(FORK, scale=CUTLERY_LEN / FORK.height)
+        self.knife = arcade.Sprite(KNIFE, scale=CUTLERY_LEN / KNIFE.width)
 
         self.keys = set()
         self.clock = 0.0                 # always running (for animations)
@@ -129,7 +129,7 @@ class CupDodge:
         self.txt_info = arcade.Text("", cx, self.cy + 2, WHITE, 12, anchor_x="center", anchor_y="center",
                                     multiline=True, width=int(self.w - 60), align="center")
         self.txt_float = []              # "+1" popups: [Text, age]
-        self.button = GameButton("Retry", cx, self.cy - 52)
+        self.button = Button("Retry", cx, self.cy - 52, **BUTTON_STYLE)
         self.reset()
 
     # ------------------------------------------------------------ setup
@@ -310,7 +310,7 @@ class CupDodge:
             self.txt_big.text = "Game Over"
             self.txt_big.color = RED
             self.txt_info.text = f"You lasted {self.elapsed:.0f} seconds.\nThe food isn't here yet - try again!"
-            self.button = GameButton("Retry", self.cx, self.cy - 52)
+            self.button = Button("Retry", self.cx, self.cy - 52, **BUTTON_STYLE)
 
     def _gain_life(self, x, y):
         if self.lives < MAX_LIVES:
@@ -329,7 +329,7 @@ class CupDodge:
         else:
             items = "your order"
         self.txt_info.text = f"Serving: {items}\nYou survived with {self.lives} heart{'s' if self.lives != 1 else ''} left."
-        self.button = GameButton("Continue", self.cx, self.cy - 52)
+        self.button = Button("Continue", self.cx, self.cy - 52, **BUTTON_STYLE)
         for _ in range(70):              # confetti
             self.parts.append({"x": random.uniform(self.l, self.r), "y": self.t + random.uniform(0, 60),
                                "vx": random.uniform(-40, 40), "vy": random.uniform(-160, -60),
@@ -427,7 +427,11 @@ class CupDodge:
             t = L["t"]
             if t < L["warn"]:                                # warning: flashing dashed line + markers
                 blink = 140 if int(t * 10) % 2 == 0 else 60
-                self._dashed(L, (255, 60, 80, blink), ox, oy)
+                if L["dir"] == "h":                          # picture is vertical -> turn it 90 degrees
+                    rect = arcade.XYWH(self.cx + ox, L["pos"] + oy, LASER_W, self.w)
+                else:
+                    rect = arcade.XYWH(L["pos"] + ox, self.cy + oy, LASER_W, self.h)
+                arcade.draw_texture_rect(LASER_DASHED, rect, angle=90 if L["dir"] == "h" else 0, alpha=blink)
             else:                                            # firing beam
                 k = 1.0 if t < L["warn"] + L["fire"] else max(0.0, 1 - (t - L["warn"] - L["fire"]) / 0.25)
                 for width, col in ((26, (255, 40, 70, int(60 * k))), (12, (255, 70, 90, int(160 * k))),
@@ -442,13 +446,10 @@ class CupDodge:
                 arcade.draw_circle_outline(x, y, B["r"], (255, 70, 80, 150), 2)
                 arcade.draw_arc_outline(x, y, B["r"] * 2 - 8, B["r"] * 2 - 8, (255, 200, 90, 220),
                                         90, 90 + 360 * (1 - p), 3)          # fuse timer ring
-                fast = 4 + 14 * p
-                body = (60, 60, 70) if math.sin(t * fast * 3.14) > 0 else (150, 40, 50)
-                arcade.draw_circle_filled(x, y, 12, body)
-                arcade.draw_circle_filled(x - 4, y + 4, 3, (200, 200, 210))
-                arcade.draw_line(x + 6, y + 9, x + 11, y + 15, (200, 160, 110), 3)
-                if int(t * 20) % 2 == 0:
-                    arcade.draw_circle_filled(x + 12, y + 17, 3, (255, 230, 120))
+                fast = 4 + 14 * p                            # bomb blinks red faster as the fuse burns
+                self.bomb.color = WHITE if math.sin(t * fast * 3.14) > 0 else (255, 110, 110)
+                self.bomb.position = (x, y)
+                arcade.draw_sprite(self.bomb)
             else:                                            # explosion
                 k = (t - B["fuse"]) / 0.45
                 arcade.draw_circle_filled(x, y, B["r"] * (0.6 + 0.5 * k), (255, 160, 60, int(200 * (1 - k))))
@@ -464,24 +465,6 @@ class CupDodge:
         for C in self.cutlery:
             self._draw_cutlery(C, ox, oy)
 
-    def _dashed(self, L, col, ox, oy):
-        if L["dir"] == "h":
-            y = L["pos"] + oy
-            x = self.l
-            while x < self.r:
-                arcade.draw_line(x + ox, y, min(self.r, x + 12) + ox, y, col, 2)
-                x += 22
-            for ex in (self.l + 10, self.r - 10):
-                arcade.draw_polygon_filled([(ex - 7 + ox, y - 7), (ex + 7 + ox, y - 7), (ex + ox, y + 7)], col)
-        else:
-            x = L["pos"] + ox
-            y = self.b
-            while y < self.t:
-                arcade.draw_line(x, y + oy, x, min(self.t, y + 12) + oy, col, 2)
-                y += 22
-            for ey in (self.b + 10, self.t - 10):
-                arcade.draw_polygon_filled([(x - 7, ey - 7 + oy), (x + 7, ey - 7 + oy), (x, ey + 7 + oy)], col)
-
     def _beam(self, L, width, col, ox, oy):
         if L["dir"] == "h":
             arcade.draw_line(self.l - 20, L["pos"] + oy, self.r + 20, L["pos"] + oy, col, width)
@@ -489,22 +472,11 @@ class CupDodge:
             arcade.draw_line(L["pos"] + ox, self.b - 20, L["pos"] + ox, self.t + 20, col, width)
 
     def _draw_cutlery(self, C, ox, oy):
-        x, y, a = C["x"] + ox, C["y"] + oy, C["ang"]
-        steel, dark = (205, 212, 225), (110, 70, 45)
-        if C["kind"] == "knife":
-            blade = _rot([(-2, -4), (18, -3), (22, 0), (18, 4), (-2, 4)], a, x, y)
-            handle = _rot([(-20, -3), (-2, -3), (-2, 3), (-20, 3)], a, x, y)
-            arcade.draw_polygon_filled(blade, steel)
-            arcade.draw_polygon_outline(blade, (120, 130, 150), 1)
-            arcade.draw_polygon_filled(handle, dark)
-        else:
-            handle = _rot([(-20, -2.5), (4, -2.5), (4, 2.5), (-20, 2.5)], a, x, y)
-            arcade.draw_polygon_filled(handle, steel)
-            head = _rot([(4, -7), (10, -7), (10, 7), (4, 7)], a, x, y)
-            arcade.draw_polygon_filled(head, steel)
-            for ty in (-6, -2, 2, 6):
-                p1, p2 = _rot([(10, ty), (21, ty)], a, x, y)
-                arcade.draw_line(p1[0], p1[1], p2[0], p2[1], steel, 2)
+        spr = self.knife if C["kind"] == "knife" else self.fork
+        spr.position = (C["x"] + ox, C["y"] + oy)
+        # turn the picture to the flying direction (the fork picture points up, so +90)
+        spr.angle = -math.degrees(C["ang"]) + (0 if spr is self.knife else 90)
+        arcade.draw_sprite(spr)
 
     def _draw_player(self, ox, oy):
         if self.state == "lose":

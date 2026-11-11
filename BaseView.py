@@ -31,6 +31,11 @@ class BaseView(arcade.View):
     def on_hide_view(self):
         self.ui_manager.disable()
 
+    # window pixels (mouse) -> game-world coordinates (undoes the camera scale + black bars)
+    def to_world(self, x, y):
+        p = self.camera.unproject((x, y))
+        return p.x, p.y
+
     def on_update(self, dt):
         return
 

@@ -19,8 +19,10 @@ import math
 import arcade
 
 import BaseView
-from Objects.Scene2.Item import Chair, Table, Lamp, Candle
+from Objects.Scene2.Layout import make_furniture, make_table, seat_for, MENU_ON_TABLE
+from Objects.Scene2.Customer import Customer
 from Objects.Scene2.CupDodge import CupDodge
+from Objects.Scene2.Common import ease_in_out
 from UIComponents.MoneyHUD import MoneyHUD
 
 # ---------------------------------------------------------------- your character animation (later)
@@ -41,15 +43,14 @@ ZOOM_MARGIN = 18               # world units left free around the iPad when zoom
 
 # ---------------------------------------------------------------- iPad on the table
 TABLE_TOP_Y = 178              # tabletop surface (same layout as Scene2)
-IPAD_TABLE_X = 462            # between the lamp and the candle
+IPAD_TABLE_X = MENU_ON_TABLE[0]   # where the menu book was, in front of Sam
 IPAD_TABLE_WIDTH = 96          # iPad width while lying on the table (world units)
 
-TIMES = {"enter": 0.6, "slide": 1.0, "drop": 0.45, "rest": 0.5, "zoom": 1.0, "boot": 0.7,
-         "screen_off": 0.35, "zoom_out": 0.8}
-
-
-def ease_in_out(t):
-    return (1 - math.cos(math.pi * t)) / 2
+TIMES = {"enter": 0.6, "slide": 1.0, "drop": 0.45, "rest": 0.5, "zoom": 1.0, "boot": 0.7,     #BOUNCE EFFECT
+         "screen_off": 0.35, "zoom_out": 0.8}    
+# which phase comes after each timed phase ("enter" goes to "character" first if there are frames)
+NEXT = {"enter": "slide", "slide": "drop", "drop": "rest", "rest": "zoom", "zoom": "boot",
+        "boot": "game", "screen_off": "zoom_out", "zoom_out": "done"}
 
 
 def ease_out_back(t, s=1.7):
@@ -62,15 +63,14 @@ def lerp(a, b, t):
 
 
 class Scene2b(BaseView.BaseView):
-    def __init__(self, backgroundColor, money=100, orders=None):
+    def __init__(self, backgroundColor, money=100, orders=None, people=1):
         super().__init__(backgroundColor)
 
-        # ---- same furniture layout as Scene2 (no menu book: the waiter took it)
-        self.furniture = arcade.SpriteList()
-        self.furniture.append(Chair(285, 131, 143, 167))
-        self.furniture.append(Table(450, 130, 200, 120))
-        self.furniture.append(Lamp(385, 225, 62, 105))
-        self.furniture.append(Candle(522, 195, 36, 40))
+        # ---- same room as Scene2 (no menu book: the waiter took it), Sam still in his seat
+        self.furniture = make_furniture()
+        self.table = make_table()
+        self.sam = Customer(0)
+        self.sam.sit_at(*seat_for(people))
 
         # ---- money from Scene2, locked
         self.money_hud = MoneyHUD(right=self.WORLD_W - 12, top=self.WORLD_H - 10, start=money)
@@ -136,6 +136,8 @@ class Scene2b(BaseView.BaseView):
 
     def _next(self, phase):
         self.phase, self.t = phase, 0.0
+        if phase == "done":
+            self.go_to_next_scene()
 
     # ------------------------------------------------------------ update
     def on_update(self, dt):
@@ -143,12 +145,11 @@ class Scene2b(BaseView.BaseView):
         self.money_hud.update(dt)
         p, t = self.phase, self.t
         rx, ry = self.rest_pos
+        zx, zy = self.zoom_pos
+        k = min(1.0, t / TIMES[p]) if p in TIMES else 0.0    # progress of a timed phase: 0 -> 1
+        e = ease_in_out(k)                                    # same, but smooth start + stop
 
-        if p == "enter":
-            if t >= TIMES["enter"]:
-                self._next("character" if self.character else "slide")
-
-        elif p == "character":
+        if p == "character":
             i = int(t * CHARACTER_FPS)
             if i >= len(self.char_textures):
                 self._next("slide")
@@ -157,56 +158,36 @@ class Scene2b(BaseView.BaseView):
                 self.character.width, self.character.height = CHARACTER_SIZE
 
         elif p == "slide":     # rise from under the table, fading in, up past the tabletop
-            k = ease_in_out(min(1.0, t / TIMES["slide"]))
-            self._place_ipad(rx - 30 + 30 * k, lerp(40, ry + 70, k), self.table_scale, lerp(-10, 4, k))
-            self.ipad.alpha = int(255 * min(1.0, t / (TIMES["slide"] * 0.5)))
-            self.ipad_behind_table = k < 0.75          # comes out in front once it's above the top
-            if t >= TIMES["slide"]:
-                self._next("drop")
+            self._place_ipad(rx - 30 + 30 * e, lerp(40, ry + 70, e), self.table_scale, lerp(-10, 4, e))
+            self.ipad.alpha = int(255 * min(1.0, 2 * k))    # fully visible halfway through
+            self.ipad_behind_table = e < 0.75          # comes out in front once it's above the top
 
         elif p == "drop":      # put it down on the table with a little bounce
-            k = min(1.0, t / TIMES["drop"])
             self._place_ipad(rx, lerp(ry + 70, ry, ease_out_back(k, 2.2)), self.table_scale, lerp(4, 0, k))
-            if t >= TIMES["drop"]:
-                self._next("rest")
-
-        elif p == "rest":
-            if t >= TIMES["rest"]:
-                self._next("zoom")
 
         elif p == "zoom":
-            k = ease_in_out(min(1.0, t / TIMES["zoom"]))
-            zx, zy = self.zoom_pos
-            self._place_ipad(lerp(rx, zx, k), lerp(ry, zy, k), lerp(self.table_scale, self.zoom_scale, k),
-                             IPAD_TILT * k)
-            self.dim = k
-            if t >= TIMES["zoom"]:
-                self._next("boot")
+            self._place_ipad(lerp(rx, zx, e), lerp(ry, zy, e), lerp(self.table_scale, self.zoom_scale, e),
+                             IPAD_TILT * e)
+            self.dim = e
 
         elif p == "boot":
-            self.boot = min(1.0, t / TIMES["boot"])
+            self.boot = k
             self.game.update(dt)
-            if t >= TIMES["boot"]:
-                self._next("game")
 
         elif p == "game":
             self.game.update(dt)
 
         elif p == "screen_off":   # game fades back into your iPad drawing before it shrinks
-            self.boot = 1 - min(1.0, t / TIMES["screen_off"])
-            if t >= TIMES["screen_off"]:
-                self.boot = 0.0
-                self._next("zoom_out")
+            self.boot = 1 - k
 
         elif p == "zoom_out":
-            k = ease_in_out(min(1.0, t / TIMES["zoom_out"]))
-            zx, zy = self.zoom_pos
-            self._place_ipad(lerp(zx, rx, k), lerp(zy, ry, k), lerp(self.zoom_scale, self.table_scale, k),
-                             IPAD_TILT * (1 - k))
-            self.dim = 1 - k
-            if t >= TIMES["zoom_out"]:
-                self._next("done")
-                self.go_to_next_scene()
+            self._place_ipad(lerp(zx, rx, e), lerp(zy, ry, e), lerp(self.zoom_scale, self.table_scale, e),
+                             IPAD_TILT * (1 - e))
+            self.dim = 1 - e
+
+        # every timed phase: when its time is up, go to the phase after it
+        if p in NEXT and t >= TIMES[p]:
+            self._next("character" if p == "enter" and self.character else NEXT[p])
 
     def on_game_won(self):
         """'Continue' on the win screen: put the iPad back on the table."""
@@ -225,12 +206,14 @@ class Scene2b(BaseView.BaseView):
         W, H = self.WORLD_W, self.WORLD_H
         zoomed = self.phase in ("zoom", "boot", "game", "screen_off", "zoom_out")
 
+        self.furniture.draw()
+        self.sam.draw()
         if self.ipad_behind_table and self.phase in ("slide", "enter", "character"):
             self.ipad_list.draw()
-            self.furniture.draw()
+            self.table.draw()
             self.char_list.draw()
         else:
-            self.furniture.draw()
+            self.table.draw()
             self.char_list.draw()
             if self.dim > 0:
                 arcade.draw_lrbt_rectangle_filled(0, W, 0, H, (5, 8, 18, int(215 * self.dim)))
@@ -260,10 +243,6 @@ class Scene2b(BaseView.BaseView):
         self.ui_manager.draw()
 
     # ------------------------------------------------------------ input
-    def _to_world(self, x, y):
-        p = self.camera.unproject((x, y))
-        return p.x, p.y
-
     def on_key_press(self, key, modifiers):
         if self.phase == "game":
             self.game.on_key_press(key)
@@ -273,15 +252,15 @@ class Scene2b(BaseView.BaseView):
 
     def on_mouse_motion(self, x, y, dx, dy):
         if self.phase == "game":
-            self.game.on_mouse_motion(*self._to_world(x, y))
+            self.game.on_mouse_motion(*self.to_world(x, y))
 
     def on_mouse_press(self, x, y, button, modifiers):
         if self.phase == "game" and button == arcade.MOUSE_BUTTON_LEFT:
-            self.game.on_mouse_press(*self._to_world(x, y))
+            self.game.on_mouse_press(*self.to_world(x, y))
 
 
 if __name__ == "__main__":
     window = arcade.Window(1080, 720, "Scene 2b")
     window.show_view(Scene2b(arcade.csscolor.CORNFLOWER_BLUE, money=54,
-                             orders=[("Burger", 2, 25), ("Coffee", 1, 9)]))
+                             orders=[("Burger", 2, 25), ("Coffee", 1, 9)], people=1))
     arcade.run()

@@ -15,14 +15,14 @@ import arcade
 
 # page, name, price, box = (x0, y0, x1, y1) as fractions of the page image (y measured from the TOP) , CLICKABLE RANGE
 MENU_ITEMS = [
-    ("food",      "Pizza",     10, (0.07, 0.18, 0.47, 0.57)),
-    ("food",      "Burger",    25, (0.55, 0.18, 0.92, 0.57)),
-    ("food",      "Gnocchi",   21, (0.07, 0.59, 0.47, 0.94)),
-    ("food",      "Pasta",     12, (0.52, 0.59, 0.94, 0.94)),
-    ("beverages", "Coffee",     9, (0.10, 0.19, 0.48, 0.53)),
-    ("beverages", "Smoothies", 12, (0.57, 0.17, 0.92, 0.53)),
-    ("beverages", "Kombucha",  18, (0.10, 0.52, 0.48, 0.91)),
-    ("beverages", "Lassi",     10, (0.57, 0.52, 0.92, 0.91)),
+    ("food",      "Pizza",     10, (0.06, 0.33, 0.46, 0.70)),
+    ("food",      "Burger",    25, (0.48, 0.30, 0.84, 0.71)),
+    ("food",      "Gnocchi",   21, (0.10, 0.71, 0.52, 0.94)),
+    ("food",      "Pasta",     12, (0.53, 0.71, 0.80, 0.94)),
+    ("beverages", "Coffee",     9, (0.05, 0.26, 0.47, 0.58)),
+    ("beverages", "Smoothies", 12, (0.50, 0.29, 0.84, 0.58)),
+    ("beverages", "Kombucha",  18, (0.10, 0.59, 0.46, 0.99)),
+    ("beverages", "Lassi",     10, (0.48, 0.62, 0.84, 0.99)),
 ]
 
 GOLD = (230, 190, 90)
@@ -52,8 +52,7 @@ class Dish:
 class MenuOrdering:
     def __init__(self, pages, on_order=None, target=(0, 0)):
         """
-        pages:    {"food": (canvas_image, paper_box, world_left, world_top), ...}
-                  paper_box = (px, py, pw, ph) of the paper inside the page canvas
+        pages:    {"food": (page_image, world_left, world_top), ...}
         on_order: function(name, price) called on every order
         target:   world position the "-$25" text flies to (the HUD)
         """
@@ -62,9 +61,9 @@ class MenuOrdering:
         self.dishes = []
         self.dish_sprites = arcade.SpriteList()
         for page, name, price, (x0, y0, x1, y1) in MENU_ITEMS:
-            canvas, (px, py, pw, ph), wl, wt = pages[page]
-            cl, ct = px + x0 * pw, py + y0 * ph              # crop box in canvas pixels
-            cr, cb = px + x1 * pw, py + y1 * ph
+            canvas, wl, wt = pages[page]
+            pw, ph = canvas.size
+            cl, ct, cr, cb = x0 * pw, y0 * ph, x1 * pw, y1 * ph   # crop box in page pixels
             crop = canvas.crop((int(cl), int(ct), int(cr), int(cb)))
             tex = arcade.Texture(crop, hash=f"dish_{name}")
             dish = Dish(name, price, wl + cl, wt - cb, wl + cr, wt - ct, tex)
