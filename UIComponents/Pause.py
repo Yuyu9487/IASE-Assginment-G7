@@ -6,8 +6,8 @@ from MainMenu import MainMenu
 from UIComponents.Button import Button
 from SoundManager import SoundManager
 
-COFFEE = (104, 71, 53)
-CREAM = (255, 241, 214)
+COFFEE = arcade.types.Color(104, 71, 53)
+CREAM = arcade.types.Color(255, 241, 214)
 
 WINDOW_WIDTH = 1080
 WINDOW_HEIGHT = 720

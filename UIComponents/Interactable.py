@@ -7,6 +7,10 @@ from SoundManager import SoundManager
 
 arcade.load_font(r"Assets\fonts\LowresPixel-Regular.otf")
 
+COFFEE = arcade.types.Color(104, 71, 53)
+CREAM = arcade.types.Color(255, 241, 214)
+WHITE = arcade.types.Color(255,255,255)
+DARK = arcade.types.Color(160,160,160)
 
 class Interactable:
     def __init__(self, texture, x, y, scale=1.0,interactionType="kick", sound=SoundManager.kick,interactionRange=100, onInteract=None):
@@ -38,10 +42,7 @@ class Interactable:
         self.smoke = []
         self.smokeTimer = 0
 
-        self.promptFont = "Lower Pixel"
-        self.creamColor = arcade.types.Color(250, 235, 205, 255)
-        self.coffeeColor = arcade.types.Color(90, 55, 35, 255)
-        self.darkColor = arcade.types.Color(160, 160, 160, 255)
+        self.font = "Lower Pixel"
 
     def update(self, dt, samX, samY):
         #Check if Sam is close enough
@@ -111,7 +112,7 @@ class Interactable:
             self.createSmoke()
 
     def createSmoke(self):
-        # Particle = [x, y, speedX, speedY, lifetime, size]
+        #Particle = [x, y, speedX, speedY, lifetime, size]
         particle = [
             self.x + random.randint(-45, 45), #more spread out
             self.y - self.height / 2, #starts from bottom
@@ -123,8 +124,6 @@ class Interactable:
         self.smoke.append(particle)
 
     def draw(self):
-
-        # Draw smoke
         for particle in self.smoke:
             arcade.draw_circle_filled(
                 particle[0],
@@ -136,10 +135,9 @@ class Interactable:
         if self.isGone:
             return
 
-        color = arcade.color.WHITE
-
+        color = WHITE #unaffected
         if self.isNearby:
-            color = self.darkColor
+            color = DARK #darken the thing
 
         arcade.draw_texture_rect(
             self.texture,
@@ -162,7 +160,7 @@ class Interactable:
                 promptY -18,
                 136,
                 36,
-                self.coffeeColor
+                COFFEE
             )
 
             arcade.draw_lbwh_rectangle_filled(
@@ -170,16 +168,16 @@ class Interactable:
                 promptY -15,
                 130,
                 30,
-                self.creamColor
+                CREAM
             )
 
             arcade.draw_text(
                 "[ E ] to " + action,
                 promptX,
                 promptY,
-                self.coffeeColor,
-                15,
-                font_name=self.promptFont,
+                COFFEE,
+                11,
+                font_name=self.font,
                 anchor_x="center",
                 anchor_y="center"
             )
