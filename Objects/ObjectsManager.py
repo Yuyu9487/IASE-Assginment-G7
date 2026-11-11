@@ -57,5 +57,5 @@ class ObjectsManager():
         return
 
     def draw(self):
-        self.interactable_objects.draw()
         self.static_objects.draw()
+        self.interactable_objects.draw()

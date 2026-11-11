@@ -6,6 +6,7 @@ class BaseView(arcade.View):
     WORLD_W = 900
     SOUND_VOLUMN = 1.0
     MONEY = 20
+    FOUND = False
     HELPED = False
 
     def __init__(self, backgroundColor):

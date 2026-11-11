@@ -48,7 +48,6 @@ class KickInteraction(InteractableObject):
         self.scale = self.imageScale
 
     def update(self, dt):
-        # Check distance from Sam
         distanceX = abs(self.center_x - self.player.x)
         distanceY = abs(self.center_y - self.player.y)
 
@@ -59,34 +58,32 @@ class KickInteraction(InteractableObject):
             and not self.isGone
         )
 
-        # Darken selected object
         if self.isNearby:
             self.color = (160, 160, 160)
         else:
             self.color = (255, 255, 255)
 
-        # Flying animation
         if self.isFlying:
             self.center_x += self.velocityX * dt
             self.center_y += self.velocityY * dt
             self.velocityY += self.gravity * dt
             self.angle += self.rotationSpeed * dt
 
-            # Generate smoke
+            #Generate smoke
             self.smokeTimer += dt
 
-            if self.smokeTimer >= 0.001:
+            if self.smokeTimer >= 0.02:
                 self.createSmoke()
                 self.smokeTimer = 0
 
-            # Object leaves the map
+            #Object leaves the map
             if (self.center_x < -100 or self.center_x > 2100
                     or self.center_y < -100 or self.center_y > 1000):
                 self.isGone = True
                 self.isFlying = False
                 self.alpha = 0
 
-        # Update existing smoke
+        #Update existing smoke
         for particle in self.smoke[:]:
             particle.update(dt)
 
@@ -132,11 +129,11 @@ class KickInteraction(InteractableObject):
         self.smoke.append(particle)
 
     def drawEffects(self):
-        # Smoke
+        #Smoke
         for particle in self.smoke:
             particle.draw()
 
-        # Interaction prompt
+        #Interaction prompt
         if self.isNearby:
             x = self.center_x
             y = self.center_y + self.height / 2 + 25

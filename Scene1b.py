@@ -1,16 +1,19 @@
 import arcade
+import random
 import BaseView
 
 from UIComponents.CharacterDialog import DialogBox
 from UIComponents.Pause import Pause
 from UIComponents.Transition import Transition
 from UIComponents.ChoiceMenu import ChoiceMenu
+from UIComponents.MoneyHUD import MoneyHUD
 
 from Objects.ObjectsManager import ObjectsManager
 from Objects.KickInteraction import KickInteraction
 from Objects.Scene1.Waiter import Waiter
 from Objects.Scene1.Secret import Secret
 from Objects.samWalk import samWalk
+from Objects.MoneyPickUp import MoneyPickup
 
 from SoundManager import SoundManager
 
@@ -21,7 +24,8 @@ class Scene1b(BaseView.BaseView):
         self.pauseMenu = Pause(self.ui_manager)
         self.choiceMenu = ChoiceMenu(self.ui_manager,["No", "Yes"])
         self.dialogueBox = DialogBox(25,100,1025,150)
-        self.sam = samWalk(135,175,0.4,500)
+        self.sam = samWalk(135,175,0.5)
+        self.moneyHUD = MoneyHUD(right=1060,top=650,start=BaseView.BaseView.MONEY)
 
         self.mapWidth = 2000
         self.mapHeight = 500
@@ -45,22 +49,19 @@ class Scene1b(BaseView.BaseView):
         self.street = arcade.load_texture(r"Assets\scenes\Street.png")
         self.streetbg = arcade.load_texture(r"Assets\scenes\Streetbg.png")
 
-        self.secretTexture = [r"Assets\characters\secret\sad.png",
-                            r"Assets\characters\secret\secretSad.png",
-                            r"Assets\characters\secret\secretSad.png"]
-        
-        self.secretCurrentTexture = self.secretTexture[0]
-
         self.transition = Transition(2000,720)
         self.transition.start("fadeIn")
 
         self.objectsManager = ObjectsManager()
 
-        self.objectsManager.addObject(KickInteraction("Vending Machine 1",r"Assets\Scene1_Object\vendingMachine1.png",600, 225, self.sam))
-        self.objectsManager.addObject(KickInteraction("Vending Machine 2",r"Assets\Scene1_Object\vendingMachine2.png",900, 225, self.sam))
-        self.objectsManager.addObject(KickInteraction("Vending Machine 3",r"Assets\Scene1_Object\vendingMachine3.png",1300, 225, self.sam))
-        self.objectsManager.addObject(Secret(1500, 175,self.sam,self.dialogueBox))
-        self.objectsManager.addObject(Waiter(1800, 175,self.sam,self.dialogueBox,self.choiceMenu,self.transition,self.window))
+        self.objectsManager.addObject(KickInteraction("Vending Machine 1",r"Assets\Scene1_Object\vendingMachine1.png",500, 210, self.sam,scale=0.9))
+        self.objectsManager.addObject(KickInteraction("Vending Machine 2",r"Assets\Scene1_Object\vendingMachine2.png",900, 210, self.sam,scale=0.9))
+        self.objectsManager.addObject(KickInteraction("Vending Machine 3",r"Assets\Scene1_Object\vendingMachine3.png",1300, 210, self.sam,scale=0.9))
+        self.objectsManager.addObject(KickInteraction("Trash Can 1",r"Assets\Scene1_Object\trashCan1.png",1900, 150, self.sam,scale=0.7))
+        self.objectsManager.addObject(KickInteraction("Trash Can 2",r"Assets\Scene1_Object\trashCan2.png",1100, 150, self.sam,scale=0.7))
+        self.objectsManager.addObject(KickInteraction("Trash Can 3",r"Assets\Scene1_Object\trashCan3.png",300, 150, self.sam,scale=0.7))
+        self.objectsManager.addObject(Secret(1500, 175,1,self.sam,self.dialogueBox))
+        self.objectsManager.addObject(Waiter(1650, 175,1,self.sam,self.dialogueBox,self.choiceMenu,self.transition,self.window))
 
     def on_show_view(self):
         super().on_show_view()
@@ -83,8 +84,9 @@ class Scene1b(BaseView.BaseView):
 
             self.objectsManager.update(dt)
             self.update_camera(dt)
-
             self.transition.update(dt)
+            self.moneyHUD.money = BaseView.BaseView.MONEY
+            self.moneyHUD.update(dt)
         else:
             self.pauseMenu.update(dt)
 
@@ -151,6 +153,7 @@ class Scene1b(BaseView.BaseView):
         self.sam.draw()
        
         self.window.default_camera.use()
+        self.moneyHUD.draw()
         self.dialogueBox.draw()
         self.choiceMenu.draw()
         self.pauseMenu.draw()
@@ -171,9 +174,17 @@ class Scene1b(BaseView.BaseView):
             if key == arcade.key.E and not self.sam.isKicking: #interaction
                 for obj in self.objectsManager.interactable_objects:
                     if obj.isNearby:
-                        if isinstance(obj, KickInteraction):
+                        if isinstance(obj, KickInteraction):#play kick animation 
+                            dropX = obj.center_x
                             self.sam.kick(obj.center_x)
-                        
+                            if obj.name != "Trash Can 1":
+                                amount = random.choice([5,5,5,5,5,5,5,5,5,5,10,10,10,10,20,20,50])
+                                money = MoneyPickup("Money",dropX, 175,2,self.sam,self.dialogueBox,amount=amount)
+                                self.objectsManager.interactable_objects.append(money)
+                            else:
+                                purse = MoneyPickup("Purse",dropX, 175,2,self.sam,self.dialogueBox,amount=0,imagePath=r"Assets\Scene1_Object\purse.png",coinSize=5)
+                                self.objectsManager.interactable_objects.append(purse)
+
                         obj.interact()
                         break
     

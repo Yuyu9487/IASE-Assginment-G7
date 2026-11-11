@@ -40,43 +40,34 @@ class SmokeParticle(Particle):
         )
 
 
+
 class ShineParticle(Particle):
     def __init__(self, x, y, speedX, speedY, lifetime, scale):
         super().__init__(x, y, speedX, speedY, lifetime, scale)
-
         self.rotation = random.randint(0, 360)
-        self.rotationSpeed = random.randint(-180, 180)
 
     def update(self, dt):
         super().update(dt)
-
-        self.rotation += self.rotationSpeed * dt
+        self.rotation += 180 * dt
 
     def draw(self):
-        # Fade and shrink over time
+        # Shrink and fade
         progress = max(0, self.lifetime / self.maxLifetime)
         size = self.scale * progress
         alpha = int(255 * progress)
 
         color = arcade.types.Color(255, 235, 130, alpha)
 
-        # Four-point star
-        angle = math.radians(self.rotation)
-
-        arcade.draw_line(
-            self.x - math.cos(angle) * size,
-            self.y - math.sin(angle) * size,
-            self.x + math.cos(angle) * size,
-            self.y + math.sin(angle) * size,
+        # Two rectangles forming a sparkle
+        arcade.draw_rect_filled(
+            arcade.XYWH(self.x, self.y, size, 3),
             color,
-            3
+            tilt_angle=self.rotation
         )
 
-        arcade.draw_line(
-            self.x + math.sin(angle) * size,
-            self.y - math.cos(angle) * size,
-            self.x - math.sin(angle) * size,
-            self.y + math.cos(angle) * size,
+        arcade.draw_rect_filled(
+            arcade.XYWH(self.x, self.y, size, 3),
             color,
-            3
+            tilt_angle=self.rotation + 90
         )
+

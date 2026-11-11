@@ -12,13 +12,13 @@ CREAM = arcade.types.Color(255, 241, 214)
 
 
 class PersonInteraction(InteractableObject):
-    def __init__(self, name, image_path, x, y,player, sound=None, interactionRange=100,onInteract=None,scale=1.0):
+    def __init__(self, name, image_path, x, y,layer,player, sound=None, interactionRange=50,onInteract=None,scale=1.0):
         self.imageScale = scale
         texture = arcade.load_texture(image_path)
         w = texture.width
         h = texture.height
         super().__init__(
-            name, image_path, x, y, w, h, 1,
+            name, image_path, x, y, w, h, layer,
             arcade.XYWH(0, 0, w,h),
             isMouseInteract=False
         )
@@ -36,7 +36,6 @@ class PersonInteraction(InteractableObject):
         self.scale = self.imageScale
 
     def update(self, dt):
-        # Check distance from Sam
         distanceX = abs(self.center_x - self.player.x)
         distanceY = abs(self.center_y - self.player.y)
 
@@ -45,7 +44,6 @@ class PersonInteraction(InteractableObject):
             and distanceY < self.interactionRange
         )
 
-        # Darken when nearby
         if self.isNearby:
             self.color = (160, 160, 160)
         else:

@@ -5,13 +5,13 @@ from SoundManager import SoundManager
 
 
 class Waiter(PersonInteraction):
-    def __init__(self, x, y, player, dialogueBox, choiceMenu, transition, window):
+    def __init__(self, x, y,layer, player, dialogueBox, choiceMenu, transition, window):
         super().__init__(
             "Waiter",
             r"Assets\characters\waiter\waiterPlaceHolder.png",
-            x, y, player,
+            x, y,layer, player,
             sound=None,
-            scale=0.35
+            scale=0.4
         )
         self.window = window
         self.dialogueBox = dialogueBox
