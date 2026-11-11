@@ -4,8 +4,8 @@ from PIL import Image
 import Images.img_transform as img_t
 
 class ImageObject(Object):
-    def __init__(self, name : str, image_path : str, x : float, y : float, w : float, h: float):
-        super().__init__(x, y, w, h)
+    def __init__(self, name : str, image_path : str, center_x : float, center_y : float, w : float, h: float, layer: int):
+        super().__init__(center_x, center_y, w, h, layer)
         self.name = name
         self.image_path = image_path
         self.image = None
@@ -18,5 +18,5 @@ class ImageObject(Object):
         self.texture = img_t.createTexture(self.image, self.name)
         self.scale = 1.0   # image is already resized to (w, h), so draw it 1:1
 
-    def update(self, delta_time: float = 1 / 60, *args, **kwargs):
+    def update(self, delta):
         return

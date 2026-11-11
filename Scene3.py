@@ -8,7 +8,7 @@ class Scene3(BaseView.BaseView):
         super().__init__(backgroundColor)
 
         self.sprite_list = arcade.SpriteList()
-        self.sprite_list.append(ImgObj.ImageObject("obj1", "img_path", 100, 100, 100, 100))
+        self.sprite_list.append(ImgObj.ImageObject("obj1", r"Assets\Scene3_Object\Test Table.png", 100, 100, 100, 100))
 
     def on_show_view(self):
         super().on_show_view()
