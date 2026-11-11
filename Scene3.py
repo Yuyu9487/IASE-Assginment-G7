@@ -1,14 +1,24 @@
 import arcade
 import arcade.gui
 import BaseView
-import Objects.ImageObject as ImgObj
+from Objects.ImageObject import ImageObject
+from Objects.ObjectsManager import ObjectsManager
+from Objects.Scene3.TreePot import TreePot
 
 class Scene3(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
 
-        self.sprite_list = arcade.SpriteList()
-        self.sprite_list.append(ImgObj.ImageObject("obj1", r"Assets\Scene3_Object\Test Table.png", 100, 100, 100, 100))
+        self.objManager = ObjectsManager()
+        # outside
+        self.objManager.addObject(ImageObject(name="outside", image_path=r"Assets/Scene3_Object/Scene3_outside.png", center_x=self.WORLD_W/2,
+                                              center_y=self.WORLD_H/2, w = self.WORLD_W, h = self.WORLD_H, layer = 0))
+        self.objManager.addObject(ImageObject(name="wall", image_path=r"Assets/Scene3_Object/Scene3.png", center_x=self.WORLD_W/2,
+                                              center_y=self.WORLD_H/2, w = self.WORLD_W, h = self.WORLD_H, layer = 3))
+
+        # inside
+        self.objManager.addObject(TreePot(100, 200))
+        self.objManager.addObject(TreePot(300, 200))
 
     def on_show_view(self):
         super().on_show_view()
@@ -17,13 +27,11 @@ class Scene3(BaseView.BaseView):
         super().on_hide_view()
 
     def on_update(self, dt):
-        for obj in self.sprite_list:
-            obj.update()
-        return
+        self.objManager.update(dt)
 
     def on_draw(self):
         super().on_draw()
-        self.sprite_list.draw()
+        self.objManager.draw()
 
         self.ui_manager.draw()
 
