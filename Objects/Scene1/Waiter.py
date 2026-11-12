@@ -27,7 +27,7 @@ class Waiter(PersonInteraction):
         self.player.movingLeft = False
         self.player.movingRight = False
 
-        self.dialogueBox.addDialog(Dialogue("Welcome to the Gourmet Bar! Would you like to come inside?",name="Waiter",sound=SoundManager.waiter))
+        self.dialogueBox.addDialog(Dialogue("Welcome to the Gourmet Bar! Would you like to come inside? (Yes will enter Scene 2)",name="Waiter",sound=SoundManager.waiter))
         self.choiceMenu.open()
 
     def enterChoice(self, choice):

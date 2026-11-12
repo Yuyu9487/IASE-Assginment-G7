@@ -6,10 +6,15 @@ class SoundManager:
     #store all sounds effect
     sound_folder = Path(r"Assets\sound_folder")
 
-    #load audio files
-    dog = Sound(arcade.load_sound(str(sound_folder / "dog.mp3")),1.0)
+    #bgm
+    title = Sound(arcade.load_sound(str(sound_folder / "title.wav")), 0.4)
+    home = Sound(arcade.load_sound(str(sound_folder / "home.wav")), 0.4)
+    town = Sound(arcade.load_sound(str(sound_folder / "town.wav")), 0.2)
+    tv = Sound(arcade.load_sound(str(sound_folder / "tv.wav")), 0.4)
 
+    #voices
     sam = Sound(arcade.load_sound(str(sound_folder / "sam.wav")), 1.0)
+    reporter = Sound(arcade.load_sound(str(sound_folder / "reporter.wav")), 1.0)
     narrator = Sound(arcade.load_sound(str(sound_folder / "narrator.wav")),1.0)
     police = Sound(arcade.load_sound(str(sound_folder / "police.wav")), 1.0)
     waiter = Sound(arcade.load_sound(str(sound_folder / "waiter.wav")),1.0)
@@ -17,8 +22,10 @@ class SoundManager:
     loveInterest = Sound(arcade.load_sound(str(sound_folder / "loveInterest.wav")), 1.0)
     king = Sound(arcade.load_sound(str(sound_folder / "king.wav")), 1.0)
 
+    #scene1b
     walk = Sound(arcade.load_sound(str(sound_folder / "walk.wav")), 1.0)
     kick = Sound(arcade.load_sound(str(sound_folder / "kick.mp3")), 1.0)
+    kick2 = Sound(arcade.load_sound(str(sound_folder / "kick2.mp3")), 2)
     coin = Sound(arcade.load_sound(str(sound_folder / "coin.mp3")), 1.0)
     found = Sound(arcade.load_sound(str(sound_folder / "found.mp3")), 0.3)
     yippe = Sound(arcade.load_sound(str(sound_folder / "yippee.mp3")), 1.0)
