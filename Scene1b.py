@@ -3,6 +3,7 @@ import random
 import BaseView
 
 from UIComponents.CharacterDialog import DialogBox
+from UIComponents.CharacterDialog import Dialogue
 from UIComponents.Pause import Pause
 from UIComponents.Transition import Transition
 from UIComponents.ChoiceMenu import ChoiceMenu
@@ -16,11 +17,12 @@ from Objects.samWalk import samWalk
 from Objects.MoneyPickUp import MoneyPickup
 
 from SoundManager import SoundManager
-
+from Objects.Sound import Sound
 
 class Scene1b(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
+        
         self.pauseMenu = Pause(self.ui_manager)
         self.choiceMenu = ChoiceMenu(self.ui_manager,["No", "Yes"])
         self.dialogueBox = DialogBox(25,100,1025,150)
@@ -51,6 +53,7 @@ class Scene1b(BaseView.BaseView):
 
         self.transition = Transition(2000,720)
         self.transition.start("fadeIn")
+        self.playedIntro = False
 
         self.objectsManager = ObjectsManager()
 
@@ -65,12 +68,20 @@ class Scene1b(BaseView.BaseView):
 
     def on_show_view(self):
         super().on_show_view()
+        Sound.play_bgm(SoundManager.town)
         self.bgCamera.viewport = self.camera.viewport
 
     def on_hide_view(self):
         super().on_hide_view()
 
     def on_update(self, dt):
+        if self.transition.isFinished() and not self.playedIntro:
+            self.playedIntro = True
+            self.dialogueBox.addDialog(Dialogue("I need to find some money lying around here as Roger said.",name="Sam", sound=SoundManager.sam))
+            self.dialogueBox.addDialog(Dialogue("Since I know Lang Zi Ti Qiu (浪子踢球), I'm very confident in my kicking skills.",name="Sam", sound=SoundManager.sam))
+            self.dialogueBox.addDialog(Dialogue("I also heard there's a restaurant called 'Gourmet Bar'.",name="Sam", sound=SoundManager.sam))
+            self.dialogueBox.addDialog(Dialogue("I should head there once I found enough money.",name="Sam", sound=SoundManager.sam))
+
         if not self.pauseMenu.visible:
             self.dialogueBox.update(dt)
             self.choiceMenu.update(dt)
@@ -94,7 +105,7 @@ class Scene1b(BaseView.BaseView):
         halfWidth = self.WORLD_W / 2
         halfHeight = self.WORLD_H / 2
 
-        # Main camera follows Sam within map boundaries
+        #Main camera follows Sam within map boundaries
         targetX = max(
             halfWidth,
             min(self.sam.x, self.mapWidth - halfWidth)
@@ -105,7 +116,7 @@ class Scene1b(BaseView.BaseView):
             min(self.sam.y, self.mapHeight - halfHeight)
         )
 
-        # Smooth movement
+        #Smooth movement
         currentX, currentY = self.camera.position
         smooth = min(1.0, self.cameraSpeed * dt)
 
@@ -114,7 +125,7 @@ class Scene1b(BaseView.BaseView):
             currentY + (targetY - currentY) * smooth
         )
 
-        # Background moves at 30% of main camera speed
+        #Background moves at 30% of main camera speed
         cameraX, cameraY = self.camera.position
 
         self.bgCamera.position = (

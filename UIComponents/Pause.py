@@ -1,9 +1,9 @@
 
 import arcade
-import arcade.gui
 
 from MainMenu import MainMenu
 from UIComponents.Button import Button
+from UIComponents.Settings import Settings
 from SoundManager import SoundManager
 from Objects.Sound import Sound
 
@@ -18,57 +18,29 @@ PANEL_HEIGHT = 350
 
 arcade.load_font(r"Assets\fonts\LowresPixel-Regular.otf")
 
-class Pause:
-    def __init__(self, ui_manager, width=WINDOW_WIDTH, height=WINDOW_HEIGHT,hover_sound=SoundManager.waiter):
-        self.ui_manager = ui_manager
 
+class Pause:
+    def __init__(self, ui_manager, width=WINDOW_WIDTH,height=WINDOW_HEIGHT, hover_sound=SoundManager.waiter):
+
+        self.ui_manager = ui_manager
         self.windowWidth = width
         self.windowHeight = height
         self.centerX = width / 2
         self.centerY = height / 2
-
         self.visible = False
 
-        self.resume_button = Button(
-            "Resume", self.centerX, self.centerY + 55,
-            240, 55, hover_sound=hover_sound
-        )
+        self.resume_button = Button("Resume",self.centerX, self.centerY + 55,240, 55,hover_sound=hover_sound)
+        self.settings_button = Button("Settings",self.centerX, self.centerY - 15,240, 55,hover_sound=hover_sound)
+        self.exit_button = Button("Exit to Menu",self.centerX, self.centerY - 85,240, 55,hover_sound=hover_sound)
 
-        self.settings_button = Button(
-            "Settings", self.centerX, self.centerY - 15,
-            240, 55, hover_sound=hover_sound
-        )
+        self.buttons = [
+            self.resume_button,
+            self.settings_button,
+            self.exit_button
+        ]
 
-        self.exit_button = Button(
-            "Exit to Menu", self.centerX, self.centerY - 85,
-            240, 55, hover_sound=hover_sound
-        )
-
-        # volume setting
-        self.settings_visible = False
-
-        self.volume_slider = arcade.gui.UISlider(x=self.centerX - 110, y=self.centerY-45, width=220, height=30, value=100, min_value=0, max_value=100)
-
-        self.buttons = [self.resume_button,self.settings_button,self.exit_button]
-
-        # setting state
-        self.settings_visible = False
-
-        # Back button
-        self.back_button = Button(
-            "Back",
-            self.centerX,
-            self.centerY - 105,
-            240,
-            55,
-            hover_sound=hover_sound
-        )
-
-        # Return to Pause Menu
-        @self.back_button.event("on_click")
-        def back(event):
-
-            self.close_settings()
+        #Separate Settings class
+        self.settings = Settings(self.ui_manager,self.centerX,self.centerY,onBack=self.close_settings)
 
         @self.resume_button.event("on_click")
         def resume(event):
@@ -78,26 +50,16 @@ class Pause:
         def settings(event):
             self.open_settings()
 
-        @self.volume_slider.event("on_change")
-        def on_volume_change(event):
-            # Update global volume (0.0 - 1.0)
-            Sound.set_global_volume(event.new_value / 100)
-
-            print("Global Volume:", Sound.globalVolume)
-
         @self.exit_button.event("on_click")
         def exit_game(event):
-            # clear pause state before changing scene
             self.hide()
-
             arcade.get_window().show_view(MainMenu())
 
-    def show(self): #only show or hide button when needed
+    def show(self):
         if self.visible:
             return
-        
+
         self.visible = True
-        self.settings_visible = False
 
         for button in self.buttons:
             self.ui_manager.add(button)
@@ -108,25 +70,46 @@ class Pause:
         if not self.visible:
             return
 
-        if self.settings_visible:
-            self.ui_manager.remove(self.volume_slider)
-            self.ui_manager.remove(self.back_button)
-            self.settings_visible = False
+        if self.settings.visible:
+            self.settings.hide()
+        else:
+            for button in self.buttons:
+                self.ui_manager.remove(button)
+
+        self.visible = False
+        Sound.resume_all()
+
+    def open_settings(self):
+        if not self.visible or self.settings.visible:
+            return
 
         for button in self.buttons:
             self.ui_manager.remove(button)
 
+        self.settings.show()
 
-        self.visible = False
+    def close_settings(self):
+        if not self.visible:
+            return
 
-        Sound.resume_all()
+        for button in self.buttons:
+            self.ui_manager.add(button)
 
+    def update(self, dt):
+        if not self.visible:
+            return
+
+        if self.settings.visible:
+            self.settings.update(dt)
+        else:
+            for button in self.buttons:
+                button.update(dt)
 
     def draw(self):
         if not self.visible:
             return
 
-        arcade.draw_rect_filled( #screen to go darker
+        arcade.draw_rect_filled(
             arcade.XYWH(
                 self.centerX, self.centerY,
                 self.windowWidth, self.windowHeight
@@ -134,7 +117,7 @@ class Pause:
             (0, 0, 0, 170)
         )
 
-        arcade.draw_rect_filled( #inside
+        arcade.draw_rect_filled(
             arcade.XYWH(
                 self.centerX, self.centerY,
                 PANEL_WIDTH, PANEL_HEIGHT
@@ -142,7 +125,7 @@ class Pause:
             CREAM
         )
 
-        arcade.draw_rect_outline( #outline
+        arcade.draw_rect_outline(
             arcade.XYWH(
                 self.centerX, self.centerY,
                 PANEL_WIDTH, PANEL_HEIGHT
@@ -151,88 +134,27 @@ class Pause:
             border_width=5
         )
 
-        arcade.draw_text(
-            "PAUSED",
-            self.centerX,
-            self.centerY + 120,
-            COFFEE,
-            font_size=32,
-            font_name="Lower Pixel",
-            bold=True,
-            anchor_x="center",
-            anchor_y="center"
-        )
-
-        if self.settings_visible:
-            arcade.draw_text(
-                "Volume",
-                self.centerX,
-                self.centerY + 10,
-                COFFEE,
-                font_size=18,
-                anchor_x="center",
-                anchor_y="center"
-            )
-
-            arcade.draw_text(
-                f"{Sound.globalVolume * 100:.0f}%",
-                self.centerX,
-                self.centerY - 65,
-                COFFEE,
-                font_size=16,
-                anchor_x="center",
-                anchor_y="center"
-            )
-
-    def update(self, dt):
-        if not self.visible:
-            return
-
-        if self.settings_visible:
-            self.back_button.update(dt)
-
+        if self.settings.visible:
+            self.settings.draw()
         else:
-            for button in self.buttons:
-                button.update(dt)
+            arcade.draw_text(
+                "PAUSED",
+                self.centerX,
+                self.centerY + 120,
+                COFFEE,
+                font_size=32,
+                font_name="Lower Pixel",
+                bold=True,
+                anchor_x="center",
+                anchor_y="center"
+            )
 
     def on_key_press(self, key, modifiers):
         if key == arcade.key.ESCAPE:
-            if self.visible:
+            if self.settings.visible:
+                self.settings.hide()
+                self.close_settings()
+            elif self.visible:
                 self.hide()
             else:
                 self.show()
-
-    
-    def open_settings(self):
-
-        if not self.visible or self.settings_visible:
-            return
-
-        self.settings_visible = True
-
-        # Hide Pause Menu buttons
-        for button in self.buttons:
-            self.ui_manager.remove(button)
-
-        # Show Settings controls
-        self.volume_slider.value = Sound.globalVolume * 100
-        self.ui_manager.add(self.volume_slider)
-        self.ui_manager.add(self.back_button)
-
-
-    def close_settings(self):
-
-        if not self.settings_visible:
-            return
-
-        self.settings_visible = False
-
-        # Hide Settings controls
-        self.ui_manager.remove(self.volume_slider)
-        self.ui_manager.remove(self.back_button)
-
-        # Restore Pause Menu buttons
-        if self.visible:
-            for button in self.buttons:
-                self.ui_manager.add(button)
-

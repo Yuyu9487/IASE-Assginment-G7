@@ -12,7 +12,7 @@ class samWalk:
         self.speed = speed #moving speed
         self.movingLeft = False
         self.movingRight = False
-        self.facingRight = False
+        self.facingRight = True
 
         self.walkPlayDelay = 2
         self.frameIndex = 0
