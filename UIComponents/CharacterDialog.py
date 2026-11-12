@@ -15,7 +15,7 @@ class Dialogue():
         self.sound = sound
         
 class DialogBox(arcade.View):
-    def __init__(self):
+    def __init__(self,left = 25, bottom = 25, width = 850, height = 150):
         super().__init__()
         self.dialogueList = [] ; Dialogue #dialogue queue
         self.currentDialogue = None ; Dialogue #current dialogue
@@ -27,11 +27,11 @@ class DialogBox(arcade.View):
         self.dialogueBoxPath = arcade.load_texture(r"Assets\dialogue\DialogueBox.png")
         self.nameBoxPath = arcade.load_texture(r"Assets\dialogue\NameBox3.png")
 
-        self.dialogueWidth = 850
-        self.dialogueHeight = 150
+        self.dialogueWidth = width
+        self.dialogueHeight = height
 
-        self.left = 25
-        self.bottom = 25
+        self.left = left
+        self.bottom = bottom
         self.top = self.bottom + self.dialogueHeight
         self.right = self.left + self.dialogueWidth
 
@@ -143,7 +143,7 @@ class DialogBox(arcade.View):
                     self.currentDialogue.textColor,
                     font_name=self.font,
                     font_size=self.currentDialogue.textSize,
-                    width=self.dialogueWidth - 60,
+                    width=self.dialogueWidth - 75,
                     multiline=True,
                 )
 

@@ -4,12 +4,12 @@ from Objects.Sound import Sound
 from SoundManager import SoundManager
 
 class samWalk:
-    def __init__(self, x, y, scale=1.0):
+    def __init__(self, x, y, scale=1.0,speed = 175):
         self.x = x
         self.y = y
         self.scale = scale
 
-        self.speed = 175 #moving speed
+        self.speed = speed #moving speed
         self.movingLeft = False
         self.movingRight = False
         self.facingRight = False
