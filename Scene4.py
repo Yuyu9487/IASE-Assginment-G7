@@ -10,11 +10,16 @@ from UIComponents.Wallet import Wallet
 from UIComponents.Payment import Payment
 from UIComponents.Police import Police
 from UIComponents.RestaurantObjects import RestaurantObjects
+from UIComponents.BungalowView import BungalowView
+
 
 
 class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
+        # testing good or bad end
+        BaseView.BaseView.HELPED=True
+
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
         # Change this path only if your existing project asset folder differs.
@@ -25,6 +30,12 @@ class Scene4(BaseView.BaseView):
         self.wallet = Wallet(asset_folder)
         self.payment = Payment(total_price=1500)
         self.police = Police(asset_folder)
+
+        # happy ending
+        self.happyEndingStarted = False
+        # load pic
+        self.happyTexture = arcade.load_texture(r"Assets\characters\secret\happy.png")
+
         self.dialogOpen = False
         self.successDialogueClosed = False
         self.paymentMessage = 'Press ENTER to confirm payment'
@@ -69,38 +80,100 @@ class Scene4(BaseView.BaseView):
             self.wallet.stage = 0
             print('Wallet appeared')
 
+
         event = self.police.update(dt, self.cashier)
+
+        # Trigger dialogue only when the police arrives
         if event == 'dialogue' and self.payment.paymentFailed:
-            self.endDialogueBox.addDialog(
-                Dialogue("You don't have enough money!", name='Police'))
-            self.endDialogueBox.addDialog(
-                Dialogue('You are under arrest!', name='Police'))
+
+            if BaseView.BaseView.HELPED:
+
+                # Happy ending
+                self.happyEndingStarted = True
+
+                self.endDialogueBox.addDialog(
+                    Dialogue(
+                        "Don't worry! I will help you handsome guy!",
+                        name="Sam"
+                    )
+                )
+
+                self.endDialogueBox.addDialog(
+                    Dialogue(
+                        "You are free to go!",
+                        name="Police"
+                    )
+                )
+
+            else:
+
+                # Original arrest ending
+                self.endDialogueBox.addDialog(
+                    Dialogue(
+                        "You don't have enough money!",
+                        name="Police"
+                    )
+                )
+
+                self.endDialogueBox.addDialog(
+                    Dialogue(
+                        "You are under arrest!",
+                        name="Police"
+                    )
+                )
+
+            # Start dialogue for BOTH endings
             self.endDialogueStarted = True
+
 
         if self.endDialogueStarted:
             self.endDialogueBox.update(dt)
+
+            # Payment successful
             if self.payment.paymentSuccess and self.endDialogueBox.closed:
+
                 self.successDialogueClosed = True
                 self.endDialogueStarted = False
-                print('Payment completed. Objects unlocked.')
-            if self.payment.paymentFailed and self.endDialogueBox.closed:
+
+                print("Payment completed. Objects unlocked.")
+
+            # Payment failed
+            elif self.payment.paymentFailed and self.endDialogueBox.closed:
+
                 self.endDialogueStarted = False
-                self.police.start_arrest()
-                print('Arrest animation started')
+
+                if self.happyEndingStarted:
+
+                    # Happy ending: switch to BungalowView
+                    self.window.show_view(BungalowView())
+                    return
+
+                else:
+
+                    # Original ending: arrest
+                    self.police.start_arrest()
+                    print("Arrest animation started")
+
         if event == 'jail':
-            print('Jail scene started')
+            print("Jail scene started")
 
     def on_draw(self):
         super().on_draw()
         arcade.draw_texture_rect(self.background, arcade.LBWH(0,0,900,500))
         self.police.draw_car(self.window)
         self.restaurant.draw(self.wallet.stage, self.cashier)
+
+
         arcade.draw_text(self.message, 300, 80, arcade.color.WHITE, 20)
         self.dialogueBox.draw()
         self.wallet.draw(self.payment)
+        self.police.draw_front()
+        # draw happy ending image
+        if self.happyEndingStarted:
+            arcade.draw_texture_rect(self.happyTexture, arcade.LBWH(180,30,290,370))
         if self.endDialogueStarted:
             self.endDialogueBox.draw()
-        self.police.draw_front()
+        
         self.window.default_camera.use()
         self.pauseMenu.draw()
         self.ui_manager.draw()
@@ -190,6 +263,7 @@ class Scene4(BaseView.BaseView):
         def on_action(event):
             self.dialogOpen = False
         self.ui_manager.add(self.menu_dialog)
+
 
 
 if __name__ == '__main__':

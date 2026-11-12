@@ -33,6 +33,7 @@ class SoundManager:
     no = Sound(arcade.load_sound(str(sound_folder / "no.mp3")), 1.0)
     money_click = Sound(arcade.load_sound(str(sound_folder / "money_click.mp3")), 1.0)
     moving = Sound(arcade.load_sound(str(sound_folder / "moving.mp3")), 1.0)
+    kitten = Sound(arcade.load_sound(str(sound_folder / "kitten.mp3")), 1.0)
 
     # SoundManager.dog.play()
 
