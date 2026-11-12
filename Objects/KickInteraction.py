@@ -95,6 +95,7 @@ class KickInteraction(InteractableObject):
             return
 
         if self.sound:
+            Sound.play(SoundManager.kick2)
             Sound.play(self.sound)
 
         self.kick()
