@@ -1,6 +1,6 @@
 """Wallet images, 8 money overlays, and close-wallet transition."""
 import arcade
-from UIComponents.moneyObjects import MoneyObject
+from Objects.Scene4.moneyObjects import MoneyObject
 from SoundManager import SoundManager
 
 

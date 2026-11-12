@@ -1,6 +1,6 @@
 """Restaurant decorative assets, donation animation, and interactive click areas."""
 import arcade
-from UIComponents.restaurantItem import RestaurantItem
+from Objects.Scene4.restaurantItem import RestaurantItem
 from SoundManager import SoundManager
 
 

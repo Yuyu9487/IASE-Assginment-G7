@@ -6,11 +6,12 @@ from pathlib import Path
 from SoundManager import SoundManager
 from UIComponents.CharacterDialog import DialogBox, Dialogue
 from UIComponents.Pause import Pause
-from UIComponents.Wallet import Wallet
-from UIComponents.Payment import Payment
-from UIComponents.Police import Police
-from UIComponents.RestaurantObjects import RestaurantObjects
-from UIComponents.BungalowView import BungalowView
+from Objects.Scene4.Wallet import Wallet
+from Objects.Scene4.Payment import Payment
+from Objects.Scene4.Police import Police
+from Objects.Scene4.RestaurantObjects import RestaurantObjects
+from Objects.Scene4.BungalowView import BungalowView
+from Objects.Sound import Sound
 
 
 
@@ -41,9 +42,9 @@ class Scene4(BaseView.BaseView):
         self.paymentMessage = 'Press ENTER to confirm payment'
         self.dialogueBox = DialogBox()
         for dialog in [
-            Dialogue('Welcome to Gourmet Bar!', name='Cashier'),
-            Dialogue('Hope you enjoy your food.', name='Cashier'),
-            Dialogue('Please proceed to payment when you are ready.', name='Cashier'),
+            Dialogue('Welcome to Gourmet Bar!', name='Cashier', sound=SoundManager.cashier),
+            Dialogue('Hope you enjoy your food.', name='Cashier', sound=SoundManager.cashier),
+            Dialogue('Please proceed to payment when you are ready.', name='Cashier', sound=SoundManager.cashier),
         ]:
             self.dialogueBox.addDialog(dialog)
         self.endDialogueBox = DialogBox()
@@ -53,6 +54,7 @@ class Scene4(BaseView.BaseView):
 
     def on_show_view(self):
         super().on_show_view()
+        Sound.play_bgm(SoundManager.title)
 
     def on_hide_view(self):
         super().on_hide_view()
@@ -67,7 +69,7 @@ class Scene4(BaseView.BaseView):
                 if self.payment.confirm():
                     self.paymentMessage = 'Payment Successful!'
                     self.endDialogueBox.addDialog(
-                        Dialogue('Thank you! See you again!', name='Cashier'))
+                        Dialogue('Thank you! See you again!', name='Cashier', sound=SoundManager.cashier))
                     self.endDialogueStarted = True
                 else:
                     self.paymentMessage = 'Not enough money!'
@@ -94,14 +96,15 @@ class Scene4(BaseView.BaseView):
                 self.endDialogueBox.addDialog(
                     Dialogue(
                         "Don't worry! I will help you handsome guy!",
-                        name="Sam"
+                        name="Alex"
                     )
                 )
 
                 self.endDialogueBox.addDialog(
                     Dialogue(
                         "You are free to go!",
-                        name="Police"
+                        name="Police",
+                        sound=SoundManager.police
                     )
                 )
 
@@ -111,14 +114,16 @@ class Scene4(BaseView.BaseView):
                 self.endDialogueBox.addDialog(
                     Dialogue(
                         "You don't have enough money!",
-                        name="Police"
+                        name="Police",
+                        sound=SoundManager.police
                     )
                 )
 
                 self.endDialogueBox.addDialog(
                     Dialogue(
                         "You are under arrest!",
-                        name="Police"
+                        name="Police",
+                        sound=SoundManager.police
                     )
                 )
 
@@ -143,7 +148,7 @@ class Scene4(BaseView.BaseView):
                 self.endDialogueStarted = False
 
                 if self.happyEndingStarted:
-
+                    Sound.stop_bgm()
                     # Happy ending: switch to BungalowView
                     self.window.show_view(BungalowView())
                     return
