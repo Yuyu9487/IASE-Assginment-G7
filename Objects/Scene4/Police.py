@@ -1,6 +1,7 @@
 """Police car, arrest rotation, cashier movement, jail scene."""
 import arcade
 from SoundManager import SoundManager
+from Objects.Sound import Sound
 
 
 class Police:
@@ -76,6 +77,7 @@ class Police:
                                        cashier.center_x+self.cashierReturnSpeed*dt)
                 SoundManager.moving.play()  # Preserve existing repeated comedic sound
             if self.arrestX >= 900 and cashier.center_x >= self.cashierOriginalX:
+                Sound.stop_bgm()
                 self.showArrest = False
                 self.showJail = True
                 SoundManager.no.play()
