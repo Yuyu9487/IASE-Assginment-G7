@@ -90,9 +90,30 @@ class Scene4(BaseView.BaseView):
             if self.wallet.update(dt):
                 if self.payment.confirm():
                     self.paymentMessage = 'Payment Successful!'
-                    self.endDialogueBox.addDialog(
-                        Dialogue('Thank you! See you again!', name='Cashier', sound=SoundManager.cashier))
-                    self.endDialogueStarted = True
+
+                    # check if the player paid more than money
+                    if self.payment.change > 0:
+                        self.endDialogueBox.addDialog(
+                            Dialogue(f"Here is your change of RM{self.payment.change / 100:.2f}.",
+                            name="Cashier",
+                            sound=SoundManager.cashier
+                            )
+                        )
+                        self.endDialogueBox.addDialog(
+                            Dialogue("Thank you! See you again!",
+                            name="Cashier",
+                            sound=SoundManager.cashier
+                            )                        
+                        )
+
+                        self.endDialogueStarted = True
+                    else:
+
+                        self.endDialogueBox.addDialog(
+                            Dialogue('Thank you! See you again!', name='Cashier', sound=SoundManager.cashier))
+
+                        
+                        self.endDialogueStarted = True
                 else:
                     self.paymentMessage = 'Not enough money!'
                     self.police.start_car()  # siren plays here, once
