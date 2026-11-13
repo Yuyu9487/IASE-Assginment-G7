@@ -11,11 +11,16 @@ class RestaurantObjects:
         self.donation = arcade.load_texture(str(asset_folder / 'donation.PNG'))
         self.flower = arcade.load_texture(str(asset_folder / 'flower.PNG'))
         self.history = arcade.load_texture(str(asset_folder / 'history.PNG'))
+        self.brokenVase = arcade.load_texture(str(asset_folder / "Broken vase.PNG"))
         self.coin = arcade.Sprite(str(asset_folder / 'coin.PNG'), scale=1.0)
         self.coin.center_x, self.coin.center_y = 450, 250
         self.showCoin = False
         self.coinFalling = False
         self.coinSpeed = 150
+
+        # track whether vase is broken
+        self.isVaseBroken = False
+
         # Coordinates exactly match the original Scene4, preserving elif priority.
         self.items = [
             RestaurantItem('Flower', asset_folder/'flower.PNG', (710,820,150,270), self.flower_click),
@@ -28,7 +33,13 @@ class RestaurantObjects:
         self._show_history = show_history
 
     def flower_click(self):
+        # avoid multiple trigger
+        if self.isVaseBroken:
+            return
+        
         SoundManager.flower.play()
+
+        self.isVaseBroken = True
 
     def donation_click(self):
         self.coin.center_x, self.coin.center_y = 450, 350
@@ -78,7 +89,11 @@ class RestaurantObjects:
         if wallet_stage in (-1, -2):
             arcade.draw_texture_rect(self.menu, arcade.LBWH(0,0,900,500))
         arcade.draw_texture_rect(self.donation, arcade.LBWH(0,0,900,500))
-        arcade.draw_texture_rect(self.flower, arcade.LBWH(0,0,900,500))
+        if self.isVaseBroken:
+            arcade.draw_texture_rect(self.brokenVase, arcade.LBWH(0,0,900,500))
+        else:
+            arcade.draw_texture_rect(self.flower, arcade.LBWH(0,0,900,500))
+            
         arcade.draw_sprite(cashier)  # original layer order intentional
         arcade.draw_texture_rect(self.history, arcade.LBWH(0,0,900,500))
         arcade.draw_texture_rect(self.desktop, arcade.LBWH(0,0,900,500))
