@@ -1,6 +1,6 @@
 """
 Layout - the floor plan of the bistro for the SEATED view (Scene2 + Scene2b share it,
-so the room looks exactly the same in both). The walk-in room is in Scene2a.
+so the room looks exactly the same in both). The walk-in room is in Scene2.
 
 World is 900 x 500, floor line is y = 75.
 Every piece is (x, bottom, height): x = centre, bottom = where it stands, height on screen.
