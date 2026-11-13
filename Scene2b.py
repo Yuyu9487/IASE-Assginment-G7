@@ -19,7 +19,8 @@ import math
 import arcade
 
 import BaseView
-from Objects.Scene2.Layout import make_furniture, make_table, seat_for, MENU_ON_TABLE
+from Objects.Scene2.Layout import make_furniture, make_table, make_backdrop, draw_walls, seat_for, \
+    MENU_ON_TABLE, TABLE_TOP_Y
 from Objects.Scene2.Customer import Customer
 from Objects.Scene2.CupDodge import CupDodge
 from Objects.Scene2.Common import ease_in_out
@@ -42,7 +43,6 @@ FRAME_SIZE_LEVEL = (827, 570)  # white-frame size in picture pixels, when level
 ZOOM_MARGIN = 18               # world units left free around the iPad when zoomed in
 
 # ---------------------------------------------------------------- iPad on the table
-TABLE_TOP_Y = 178              # tabletop surface (same layout as Scene2)
 IPAD_TABLE_X = MENU_ON_TABLE[0]   # where the menu book was, in front of Sam
 IPAD_TABLE_WIDTH = 96          # iPad width while lying on the table (world units)
 
@@ -67,6 +67,7 @@ class Scene2b(BaseView.BaseView):
         super().__init__(backgroundColor)
 
         # ---- same room as Scene2 (no menu book: the waiter took it), Sam still in his seat
+        self.backdrop = make_backdrop()
         self.furniture = make_furniture()
         self.table = make_table()
         self.sam = Customer(0)
@@ -206,6 +207,8 @@ class Scene2b(BaseView.BaseView):
         W, H = self.WORLD_W, self.WORLD_H
         zoomed = self.phase in ("zoom", "boot", "game", "screen_off", "zoom_out")
 
+        draw_walls()
+        self.backdrop.draw()
         self.furniture.draw()
         self.sam.draw()
         if self.ipad_behind_table and self.phase in ("slide", "enter", "character"):

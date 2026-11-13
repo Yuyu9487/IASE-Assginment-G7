@@ -19,7 +19,7 @@ from PIL import Image, ImageOps
 
 from Objects.animationObject import animationObject
 from Objects.Scene2.MenuOrdering import MenuOrdering
-from Objects.Scene2.Common import Button, ease_in_out
+from Objects.Scene2.Common import Button, ease_in_out, trim
 
 # ---------------------------------------------------------------- settings
 ASSET_DIR = "Assets/Scene2_Object/Menu"
@@ -37,18 +37,10 @@ BOARD = (22, 42, 32, 255)      # dark green of the cover boards
 
 
 # ================================================================ pictures
-# open a picture and cut off its see-through border
-def _load(path):
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"MenuBook: missing image '{path}'")
-    img = Image.open(path).convert("RGBA")
-    return img.crop(img.getchannel("A").getbbox())
-
-
 # fit a picture into one page without stretching; spare space gets `color`,
 # `side` 0 / 1 pushes the picture to the left / right edge (towards the spine)
 def _fit_page(path, side=0.5, color=(0, 0, 0, 0)):
-    return ImageOps.pad(_load(path), (PAGE_W, PAGE_H), color=color, centering=(side, 0.5))
+    return ImageOps.pad(trim(path), (PAGE_W, PAGE_H), color=color, centering=(side, 0.5))
 
 
 # ================================================================ button
@@ -62,7 +54,7 @@ class MenuBook(animationObject):
     def __init__(self, x, y, w, h, screen_w, screen_h, tilt=8,
                  on_order=None, order_target=(0, 0), on_done=None):
         # the MenuBook sprite itself = the angled book photo lying on the table
-        super().__init__("MenuBook", COVER_TABLE, x, y, w, h)
+        super().__init__("MenuBook", COVER_TABLE, x, y, w, h, layer=4)   # 4 = restaurant items
         self.table_pos = (x, y)
         self.tilt = tilt                    # starting angle of the zoom animation
         self.state = "waiting"
@@ -123,7 +115,7 @@ class MenuBook(animationObject):
 
     def loadTexture(self):
         w, h = int(self.obj_size[0]), int(self.obj_size[1])
-        img = _load(self.image_path).resize((w, h), Image.Resampling.LANCZOS)
+        img = trim(self.image_path).resize((w, h), Image.Resampling.LANCZOS)
         self.texture = arcade.Texture(img, hash=f"menubook_table_{w}x{h}")
         self.scale = 1.0
 
