@@ -35,20 +35,22 @@ class ObjectsManager():
             self.static_objects[i].update(delta)
 
     def mouse_press(self, x, y, button, modifiers):
-        for i in range(0, len(self.interactable_objects)):
-            if self.interactable_objects[i].isMouseInteract and self.interactable_objects[i].check_collide_with_point(x, y):
-                if self.interactable_objects[i].canDrag:
-                    self.dragedObject = self.interactable_objects[i]
-                    return
-                else:
-                    self.interactable_objects[i].interact()
+        if button == arcade.MOUSE_BUTTON_LEFT:
+            for i in range(0, len(self.interactable_objects)):
+                if self.interactable_objects[i].isMouseInteract and self.interactable_objects[i].check_collide_with_point(x, y):
+                    if self.interactable_objects[i].canDrag:
+                        self.dragedObject = self.interactable_objects[i]
+                        return
+                    else:
+                        self.interactable_objects[i].interact()
 
     def mouse_drag(self, x, y, dx, dy, buttons, modifiers):
         if self.dragedObject != None:
-            if not (buttons & arcade.MOUSE_BUTTON_LEFT):
-                self.dragedObject = None
-            else:
-                self.dragedObject.on_drag(x, y, dx, dy)
+            self.dragedObject.on_drag(x, y, dx, dy)
+
+    def mouse_release(self, x, y, button, modifiers):
+        if button == arcade.MOUSE_BUTTON_LEFT:
+            self.dragedObject = None
 
     def key_input(self, x, y, key, modifiers):
         for i in range(0, len(self.interactable_objects)):

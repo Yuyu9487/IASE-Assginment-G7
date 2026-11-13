@@ -5,8 +5,8 @@ Works on Arcade 3.3.3 / Python 3.12.
 
 Images (Assets/Scene2_Object/Menu/):
     cover.png        front cover (also used as the back cover)
-    Food.png         left page of the open spread
-    Beverage.png     right page of the open spread
+    Food_blank.png       left page (no dishes; the dish pictures from MENU_ITEMS are put on it)
+    Beverage_blank.png   right page (same)
     cover_table.png  angled photo of the book, shown lying on the table
 
 States: "waiting" -> "on_table" -> "zooming" -> "hold" -> "open"
@@ -18,14 +18,14 @@ import arcade
 from PIL import Image, ImageOps
 
 from Objects.animationObject import animationObject
-from Objects.Scene2.MenuOrdering import MenuOrdering
-from Objects.Scene2.Common import Button, ease_in_out
+from Objects.Scene2.MenuOrdering import MenuOrdering, add_dishes
+from Objects.Scene2.Common import Button, ease_in_out, trim
 
 # ---------------------------------------------------------------- settings
 ASSET_DIR = "Assets/Scene2_Object/Menu"
 COVER = os.path.join(ASSET_DIR, "cover.png")
-FOOD = os.path.join(ASSET_DIR, "Food.png")
-BEVERAGES = os.path.join(ASSET_DIR, "Beverage.png")
+FOOD = os.path.join(ASSET_DIR, "Food_blank.png")             # page without dishes
+BEVERAGES = os.path.join(ASSET_DIR, "Beverage_blank.png")
 COVER_TABLE = os.path.join(ASSET_DIR, "cover_table.png")
 
 PAGE_W, PAGE_H = 228, 380      # size of ONE page when the book is open (same shape as Food.png)
@@ -37,18 +37,10 @@ BOARD = (22, 42, 32, 255)      # dark green of the cover boards
 
 
 # ================================================================ pictures
-# open a picture and cut off its see-through border
-def _load(path):
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"MenuBook: missing image '{path}'")
-    img = Image.open(path).convert("RGBA")
-    return img.crop(img.getchannel("A").getbbox())
-
-
 # fit a picture into one page without stretching; spare space gets `color`,
 # `side` 0 / 1 pushes the picture to the left / right edge (towards the spine)
 def _fit_page(path, side=0.5, color=(0, 0, 0, 0)):
-    return ImageOps.pad(_load(path), (PAGE_W, PAGE_H), color=color, centering=(side, 0.5))
+    return ImageOps.pad(trim(path), (PAGE_W, PAGE_H), color=color, centering=(side, 0.5))
 
 
 # ================================================================ button
@@ -62,7 +54,7 @@ class MenuBook(animationObject):
     def __init__(self, x, y, w, h, screen_w, screen_h, tilt=8,
                  on_order=None, order_target=(0, 0), on_done=None):
         # the MenuBook sprite itself = the angled book photo lying on the table
-        super().__init__("MenuBook", COVER_TABLE, x, y, w, h)
+        super().__init__("MenuBook", COVER_TABLE, x, y, w, h, layer=4)   # 4 = restaurant items
         self.table_pos = (x, y)
         self.tilt = tilt                    # starting angle of the zoom animation
         self.state = "waiting"
@@ -74,7 +66,8 @@ class MenuBook(animationObject):
 
         # ---- textures: [front cover, food, beverages, back cover (= front cover)]
         cover = _fit_page(COVER, color=BOARD)              # square cover centred on its dark green
-        imgs = [cover, _fit_page(FOOD, side=1), _fit_page(BEVERAGES, side=0), cover]
+        imgs = [cover, add_dishes(_fit_page(FOOD, side=1), "food"),        # dish pictures from MENU_ITEMS
+                add_dishes(_fit_page(BEVERAGES, side=0), "beverages"), cover]
         self.textures_list = [arcade.Texture(im, hash=f"menubook_{i}") for i, im in enumerate(imgs)]
 
         # ---- clickable dishes on the Food (left) and Beverages (right) pages
@@ -123,7 +116,7 @@ class MenuBook(animationObject):
 
     def loadTexture(self):
         w, h = int(self.obj_size[0]), int(self.obj_size[1])
-        img = _load(self.image_path).resize((w, h), Image.Resampling.LANCZOS)
+        img = trim(self.image_path).resize((w, h), Image.Resampling.LANCZOS)
         self.texture = arcade.Texture(img, hash=f"menubook_table_{w}x{h}")
         self.scale = 1.0
 

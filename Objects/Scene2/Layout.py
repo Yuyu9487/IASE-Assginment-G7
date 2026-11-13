@@ -1,31 +1,50 @@
 """
-Layout - where the furniture and the seats are in Scene 2 (shared by Scene2 and Scene2b,
-so the table looks exactly the same in both).
+Layout - the floor plan of the bistro for the SEATED view (Scene2 + Scene2b share it,
+so the room looks exactly the same in both). The walk-in room is in Scene2.
 
 World is 900 x 500, floor line is y = 75.
-Item(x, y, w, h): x, y = CENTRE of the picture, w, h = its size.
+Every piece is (x, bottom, height): x = centre, bottom = where it stands, height on screen.
+The width follows from the picture's own shape, so nothing gets stretched.
 """
 import arcade
 
-from Objects.Scene2.Item import Chair, Table, Lamp, Candle
+from Objects.Scene2.Common import load_pic
+
+PIC = "Assets/Scene2_Object/"
+# your furniture drawings (empty borders trimmed when loaded)
+CHAIR = load_pic(PIC + "Chair.png")
+TABLE = load_pic(PIC + "Table.png")
+LAMP = load_pic(PIC + "Lamp.png")
+CANDLE = load_pic(PIC + "Candle.png")
+CEILING_LIGHT = load_pic(PIC + "Ceiling_light.png")
+
+WALL = (40, 66, 56)          # deep bistro green
+FLOOR = (104, 70, 48)        # wooden floor
+WALL_Y = 205                 # where the floor meets the back wall (seated view)
 
 FLOOR_Y = 75
-TABLE_TOP_Y = 184            # top surface of the table
+TABLE_TOP_Y = 200            # top surface of Sam's table
 
-# the chair is pushed right up to the table's left edge, the lamp sits on the far (right) end
-CHAIR = (334, 131, 143, 167)
-TABLE = (462, 130, 200, 120)
-LAMP = (535, 225, 62, 105)
-CANDLE = (487, 195, 36, 40)
-MENU_ON_TABLE = (432, 202, 58, 56)
+# Sam's table: chair on the left, table, lamp + candle on top
+CHAIR_AT = (300, FLOOR_Y, 170)
+TABLE_AT = (425, FLOOR_Y, 150)
+LAMP_AT = (470, TABLE_TOP_Y - 6, 80)
+CANDLE_AT = (440, TABLE_TOP_Y - 2, 26)
+MENU_ON_TABLE = (398, TABLE_TOP_Y + 14, 58, 56)
+
+# other tables further back (smaller + darker = far away): x of each table set
+BACK_SETS = (100, 640, 815)
+BACK_SCALE = 0.55
+# ceiling lights hanging from the top edge: x of each light
+LIGHTS = (130, 400, 640)
 
 # where Sam sits for "how many people?" -> answer 1, 2, 3 (3 = 3 or more).
-# Only one chair for now, so all three point at it. Add new places here later.
+# Only one table for Sam for now, so all three point at it. Add new places here later.
 #   x, y = centre of the seated Sam picture
 SEATS = {
-    1: (343, 170),
-    2: (343, 170),
-    3: (343, 170),
+    1: (318, 170),
+    2: (318, 170),
+    3: (318, 170),
 }
 
 
@@ -34,17 +53,43 @@ def seat_for(people):
     return SEATS[max(1, min(people, 3))]
 
 
+# one picture standing on `bottom`, `h` tall, its shape kept; darker when `shade` < 255
+def _put(sprites, tex, x, bottom, h, shade=255):
+    s = arcade.Sprite(tex, scale=h / tex.height, center_x=x)
+    s.bottom = bottom
+    s.color = (shade, shade, shade)
+    sprites.append(s)
+
+
 def make_furniture():
-    """Back -> front draw order."""
+    """Sam's chair (drawn BEHIND Sam)."""
     furniture = arcade.SpriteList()
-    furniture.append(Chair(*CHAIR))
+    _put(furniture, CHAIR, *CHAIR_AT)
     return furniture
 
 
 def make_table():
-    """The table + things on it, drawn IN FRONT of Sam so his knees go under it."""
+    """Sam's table + things on it, drawn IN FRONT of Sam so his knees go under it."""
     table = arcade.SpriteList()
-    table.append(Table(*TABLE))
-    table.append(Lamp(*LAMP))
-    table.append(Candle(*CANDLE))
+    for tex, at in ((TABLE, TABLE_AT), (LAMP, LAMP_AT), (CANDLE, CANDLE_AT)):
+        _put(table, tex, *at)
     return table
+
+
+def make_backdrop():
+    """Tables further back and the ceiling lights, so it looks like a real bistro."""
+    back = arcade.SpriteList()
+    k = BACK_SCALE
+    for x in BACK_SETS:
+        _put(back, CHAIR, x - 55, WALL_Y - 40, CHAIR_AT[2] * k, 170)
+        _put(back, TABLE, x + 25, WALL_Y - 42, TABLE_AT[2] * k, 170)
+        _put(back, LAMP, x + 45, WALL_Y - 42 + (TABLE_TOP_Y - FLOOR_Y) * k, LAMP_AT[2] * k, 170)
+    for x in LIGHTS:
+        _put(back, CEILING_LIGHT, x, 500 - 95, 95)
+    return back
+
+
+def draw_walls():
+    """Back wall + wooden floor behind everything."""
+    arcade.draw_lrbt_rectangle_filled(0, 900, WALL_Y, 500, WALL)
+    arcade.draw_lrbt_rectangle_filled(0, 900, 0, WALL_Y, FLOOR)
