@@ -81,6 +81,9 @@ def _seg_dist(px, py, ax, ay, bx, by):
 # look of the Retry / Continue buttons (cyan with a white outline)
 BUTTON_STYLE = dict(w=150, h=40, fill=CYAN, hover_fill=(130, 240, 255), outline=WHITE,
                     text_color=(20, 25, 40), text_size=16)
+# look of the small Skip button in the bottom-right corner of the game (dark with a cyan outline)
+SKIP_STYLE = dict(w=92, h=22, fill=(30, 36, 64), hover_fill=(55, 65, 110), outline=CYAN,
+                  text_color=WHITE, text_size=10)
 
 
 # ---------------------------------------------------------------- the game
@@ -130,6 +133,8 @@ class CupDodge:
                                     multiline=True, width=int(self.w - 60), align="center")
         self.txt_float = []              # "+1" popups: [Text, age]
         self.button = Button("Retry", cx, self.cy - 52, **BUTTON_STYLE)
+        # Skip (or TAB) ends the game like a win, for testing / players who don't want to play
+        self.skip_button = Button("Skip  [TAB]", self.r - 54, self.b + 18, **SKIP_STYLE)
         self.reset()
 
     # ------------------------------------------------------------ setup
@@ -152,7 +157,9 @@ class CupDodge:
     # ------------------------------------------------------------ input
     def on_key_press(self, key):
         self.keys.add(key)
-        if self.state == "title" and key in (arcade.key.SPACE, arcade.key.ENTER):
+        if self.skip_button.visible and key == arcade.key.TAB:
+            self._win()
+        elif self.state == "title" and key in (arcade.key.SPACE, arcade.key.ENTER):
             self.start()
         elif self.state == "lose" and key in (arcade.key.R, arcade.key.SPACE, arcade.key.ENTER):
             self.start()
@@ -164,9 +171,12 @@ class CupDodge:
 
     def on_mouse_motion(self, x, y):
         self.button.hover = self.button.contains(x, y)
+        self.skip_button.hover = self.skip_button.contains(x, y)
 
     def on_mouse_press(self, x, y):
-        if self.state == "title":
+        if self.skip_button.contains(x, y):
+            self._win()
+        elif self.state == "title":
             self.start()
         elif self.state == "lose" and self.button.contains(x, y):
             self.start()
@@ -179,6 +189,7 @@ class CupDodge:
 
     def update(self, dt):
         self.clock += dt
+        self.skip_button.visible = self.state in ("title", "play")
         self._update_parts(dt)
         if self.state != "play":
             return
@@ -369,6 +380,7 @@ class CupDodge:
         self._draw_background()
         if self.state == "title":
             self._draw_title()
+            self.skip_button.draw()
             return
         self._draw_dangers(ox, oy)
         self._draw_player(ox, oy)
@@ -378,6 +390,7 @@ class CupDodge:
         for f in self.txt_float:
             f[0].draw()
         self._draw_hud()
+        self.skip_button.draw()
         if self.flash > 0:                                   # red edge flash on hit
             a = int(160 * self.flash / 0.35)
             for i in range(4):

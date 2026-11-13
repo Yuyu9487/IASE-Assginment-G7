@@ -5,8 +5,8 @@ Works on Arcade 3.3.3 / Python 3.12.
 
 Images (Assets/Scene2_Object/Menu/):
     cover.png        front cover (also used as the back cover)
-    Food.png         left page of the open spread
-    Beverage.png     right page of the open spread
+    Food_blank.png       left page (no dishes; the dish pictures from MENU_ITEMS are put on it)
+    Beverage_blank.png   right page (same)
     cover_table.png  angled photo of the book, shown lying on the table
 
 States: "waiting" -> "on_table" -> "zooming" -> "hold" -> "open"
@@ -18,14 +18,14 @@ import arcade
 from PIL import Image, ImageOps
 
 from Objects.animationObject import animationObject
-from Objects.Scene2.MenuOrdering import MenuOrdering
+from Objects.Scene2.MenuOrdering import MenuOrdering, add_dishes
 from Objects.Scene2.Common import Button, ease_in_out, trim
 
 # ---------------------------------------------------------------- settings
 ASSET_DIR = "Assets/Scene2_Object/Menu"
 COVER = os.path.join(ASSET_DIR, "cover.png")
-FOOD = os.path.join(ASSET_DIR, "Food.png")
-BEVERAGES = os.path.join(ASSET_DIR, "Beverage.png")
+FOOD = os.path.join(ASSET_DIR, "Food_blank.png")             # page without dishes
+BEVERAGES = os.path.join(ASSET_DIR, "Beverage_blank.png")
 COVER_TABLE = os.path.join(ASSET_DIR, "cover_table.png")
 
 PAGE_W, PAGE_H = 228, 380      # size of ONE page when the book is open (same shape as Food.png)
@@ -66,7 +66,8 @@ class MenuBook(animationObject):
 
         # ---- textures: [front cover, food, beverages, back cover (= front cover)]
         cover = _fit_page(COVER, color=BOARD)              # square cover centred on its dark green
-        imgs = [cover, _fit_page(FOOD, side=1), _fit_page(BEVERAGES, side=0), cover]
+        imgs = [cover, add_dishes(_fit_page(FOOD, side=1), "food"),        # dish pictures from MENU_ITEMS
+                add_dishes(_fit_page(BEVERAGES, side=0), "beverages"), cover]
         self.textures_list = [arcade.Texture(im, hash=f"menubook_{i}") for i, im in enumerate(imgs)]
 
         # ---- clickable dishes on the Food (left) and Beverages (right) pages
