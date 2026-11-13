@@ -46,6 +46,7 @@ class Scene4(BaseView.BaseView):
             Dialogue('Welcome to Gourmet Bar!', name='Cashier', sound=SoundManager.cashier),
             Dialogue('Hope you enjoy your food.', name='Cashier', sound=SoundManager.cashier),
             Dialogue('Please proceed to payment when you are ready.', name='Cashier', sound=SoundManager.cashier),
+            Dialogue('Kindly press ENTER after dragging your money!.', name='Cashier', sound=SoundManager.cashier)
         ]:
             self.dialogueBox.addDialog(dialog)
         self.endDialogueBox = DialogBox()
