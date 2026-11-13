@@ -161,7 +161,7 @@ class Scene4(BaseView.BaseView):
                 self.successDialogueClosed = True
                 self.endDialogueStarted = False
 
-                self,self.show_ending_button()
+                self.show_ending_button()
 
                 print("Payment completed. Objects unlocked.")
 
