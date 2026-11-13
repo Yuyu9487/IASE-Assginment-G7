@@ -12,18 +12,66 @@ import math
 import random
 
 import arcade
+from PIL import ImageDraw, ImageFont
 
-# page, name, price, box = (x0, y0, x1, y1) as fractions of the page image (y measured from the TOP) , CLICKABLE RANGE
+from Objects.Scene2.Common import trim
+
+DISHES = "Assets/Scene2_Object/Menu/Dishes/"
+
+# page, name, PRICE, picture path. 6 slots per page: 2 across x 3 down,
+# filled left -> right, top -> bottom. The price ($) is the 3rd value: change it here.
+# Empty slot = name "", price 0, path "" -> nothing shown. Put your new drawing's path there later.
 MENU_ITEMS = [
-    ("food",      "Pizza",     10, (0.06, 0.33, 0.46, 0.70)),
-    ("food",      "Burger",    25, (0.48, 0.30, 0.84, 0.71)),
-    ("food",      "Gnocchi",   21, (0.10, 0.71, 0.52, 0.94)),
-    ("food",      "Pasta",     12, (0.53, 0.71, 0.80, 0.94)),
-    ("beverages", "Coffee",     9, (0.05, 0.26, 0.47, 0.58)),
-    ("beverages", "Smoothies", 12, (0.50, 0.29, 0.84, 0.58)),
-    ("beverages", "Kombucha",  18, (0.10, 0.59, 0.46, 0.99)),
-    ("beverages", "Lassi",     10, (0.48, 0.62, 0.84, 0.99)),
+    ("food",      "BapaBoi",     10000, DISHES + "Pizza.png"),
+    ("food",      "Burger",    25, DISHES + "Burger.png"),
+    ("food",      "Gnocchi",   21, DISHES + "Gnocchi.png"),
+    ("food",      "Pasta",     12, DISHES + "Pasta.png"),
+    ("food",      "",           0, ""),
+    ("food",      "",           0, ""),
+
+    ("beverages", "Coffee",     9, DISHES + "Coffee.png"),
+    ("beverages", "Smoothies", 12, DISHES + "Smoothies.png"),
+    ("beverages", "Kombucha",  18, DISHES + "Kombucha.png"),
+    ("beverages", "Lassi",     10, DISHES + "Lassi.png"),
+    ("beverages", "",           0, ""),
+    ("beverages", "",           0, ""),
 ]
+
+# part of each page that holds the 6 slots, below the title (fractions of the page, y from the TOP)
+SLOT_AREA = {"food": (0.09, 0.30, 0.86, 0.96), "beverages": (0.05, 0.27, 0.84, 0.97)}
+# "Pizza  $10" label under each dish
+LABEL_FONT = ImageFont.truetype("Assets/fonts/LowresPixel-Regular.otf", 11)
+LABEL_COLOUR = (90, 50, 30)
+
+
+# the filled slots of one page: [(slot number 0..5, name, price, picture path), ...]
+def page_slots(page):
+    items = [it for it in MENU_ITEMS if it[0] == page]
+    return [(i, name, price, path) for i, (_, name, price, path) in enumerate(items) if path]
+
+
+# (x0, y0, x1, y1) of slot i on a page, as fractions of the page (y from the TOP)
+def slot_box(page, i):
+    x0, y0, x1, y1 = SLOT_AREA[page]
+    w, h = (x1 - x0) / 2, (y1 - y0) / 3
+    x, y = x0 + i % 2 * w, y0 + i // 2 * h
+    return x, y, x + w, y + h
+
+
+# draw each dish picture (shape kept) + "Name  $price" into its slot on a blank page picture
+def add_dishes(img, page):
+    pw, ph = img.size
+    draw = ImageDraw.Draw(img)
+    for i, name, price, path in page_slots(page):
+        x0, y0, x1, y1 = slot_box(page, i)
+        sw, sh = (x1 - x0) * pw, (y1 - y0) * ph
+        pic = trim(path)
+        pic.thumbnail((int(sw * 0.9), int(sh * 0.74)))
+        img.alpha_composite(pic, (int(x0 * pw + (sw - pic.width) / 2), int(y0 * ph + 2)))
+        draw.text((x0 * pw + sw / 2, y1 * ph - 4), f"{name}  ${price}", fill=LABEL_COLOUR,
+                  font=LABEL_FONT, anchor="ms")
+    return img
+
 
 GOLD = (230, 190, 90)
 HOVER_SPEED = 10      # how fast the lift animation follows the mouse
@@ -60,15 +108,16 @@ class MenuOrdering:
         self.target = target
         self.dishes = []
         self.dish_sprites = arcade.SpriteList()
-        for page, name, price, (x0, y0, x1, y1) in MENU_ITEMS:
-            canvas, wl, wt = pages[page]
+        for page, (canvas, wl, wt) in pages.items():
             pw, ph = canvas.size
-            cl, ct, cr, cb = x0 * pw, y0 * ph, x1 * pw, y1 * ph   # crop box in page pixels
-            crop = canvas.crop((int(cl), int(ct), int(cr), int(cb)))
-            tex = arcade.Texture(crop, hash=f"dish_{name}")
-            dish = Dish(name, price, wl + cl, wt - cb, wl + cr, wt - ct, tex)
-            self.dishes.append(dish)
-            self.dish_sprites.append(dish.sprite)
+            for i, name, price, path in page_slots(page):
+                x0, y0, x1, y1 = slot_box(page, i)
+                cl, ct, cr, cb = x0 * pw, y0 * ph, x1 * pw, y1 * ph   # slot in page pixels
+                crop = canvas.crop((int(cl), int(ct), int(cr), int(cb)))
+                tex = arcade.Texture(crop, hash=f"dish_{name}")
+                dish = Dish(name, price, wl + cl, wt - cb, wl + cr, wt - ct, tex)
+                self.dishes.append(dish)
+                self.dish_sprites.append(dish.sprite)
 
         self.mouse = (-1, -1)
         self.hovered = None

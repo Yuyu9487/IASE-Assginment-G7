@@ -3,6 +3,7 @@ Common - small things more than one Scene 2 file uses.
 
     Button       the rectangle buttons (menu: Open / Close / Done, iPad game: Retry / Continue)
     ease_in_out  smooth start + smooth stop for animations (0..1 -> 0..1)
+    lerp         a value part of the way from a to b
     trim         open a picture without its empty see-through border
     load_pic     the same, ready to draw (arcade texture)
     draw_hint    the pulsing brown hint pill in the lower left
@@ -18,6 +19,11 @@ from Objects.Scene2.ChatBubble import NAME_BOX
 # smooth 0..1 -> 0..1 curve (slow at the start and the end), used by the iPad and the menu book
 def ease_in_out(t):
     return (1 - math.cos(math.pi * t)) / 2
+
+
+# the value t of the way from a to b (t = 0 -> a, t = 1 -> b), used by the iPad animations
+def lerp(a, b, t):
+    return a + (b - a) * t
 
 
 # open a picture and cut off its empty see-through border (the drawings have big empty margins)
