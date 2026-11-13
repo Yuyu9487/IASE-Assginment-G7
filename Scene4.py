@@ -12,6 +12,7 @@ from Objects.Scene4.Police import Police
 from Objects.Scene4.RestaurantObjects import RestaurantObjects
 from Objects.Scene4.BungalowView import BungalowView
 from Objects.Sound import Sound
+from UIComponents.Button import Button
 
 
 
@@ -19,7 +20,7 @@ class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
         # testing good or bad end
-        BaseView.BaseView.HELPED=True
+        BaseView.BaseView.HELPED
 
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
@@ -51,6 +52,26 @@ class Scene4(BaseView.BaseView):
         self.endDialogueStarted = False
         self.restaurant = RestaurantObjects(asset_folder, self.show_menu_dialog,
                                             self.show_history_dialog)
+
+        # Ending button
+        self.endingButton = Button(
+            "Back to Main Menu",
+            450, 70,
+            260, 55,
+            hover_sound=SoundManager.waiter
+        )
+
+        self.endingButtonVisible = False
+
+        @self.endingButton.event("on_click")
+        def back_to_menu(event):
+            Sound.stop_bgm()
+
+            from MainMenu import MainMenu
+            self.window.set_size(1080, 720)
+            self.window.show_view(MainMenu())
+
+
 
     def on_show_view(self):
         super().on_show_view()
@@ -140,6 +161,8 @@ class Scene4(BaseView.BaseView):
                 self.successDialogueClosed = True
                 self.endDialogueStarted = False
 
+                self,self.show_ending_button()
+
                 print("Payment completed. Objects unlocked.")
 
             # Payment failed
@@ -161,6 +184,8 @@ class Scene4(BaseView.BaseView):
 
         if event == 'jail':
             print("Jail scene started")
+
+            self.show_ending_button()
 
     def on_draw(self):
         super().on_draw()
@@ -268,6 +293,13 @@ class Scene4(BaseView.BaseView):
         def on_action(event):
             self.dialogOpen = False
         self.ui_manager.add(self.menu_dialog)
+
+    def show_ending_button(self):
+        if self.endingButtonVisible:
+            return
+
+        self.endingButtonVisible = True
+        self.ui_manager.add(self.endingButton)
 
 
 

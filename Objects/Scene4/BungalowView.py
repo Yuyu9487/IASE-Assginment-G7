@@ -6,6 +6,8 @@ from pathlib import Path
 from UIComponents.CharacterDialog import DialogBox, Dialogue
 from SoundManager import SoundManager
 from Particles.Particle import ShineParticle
+from Objects.Sound import Sound
+from UIComponents.Button import Button
 
 class BungalowView(BaseView.BaseView):
 
@@ -24,6 +26,24 @@ class BungalowView(BaseView.BaseView):
 
         # kitten sound
         self.endingSoundPlayed = False
+
+        self.backButton = Button(
+            "Back to Main Menu",
+            450, 70,
+            260, 55,
+            hover_sound=SoundManager.waiter
+        )
+
+        self.backButtonVisible = False
+
+        @self.backButton.event("on_click")
+        def back_to_menu(event):
+            Sound.stop_bgm()
+
+            from MainMenu import MainMenu
+            # Restore Main Menu window size
+            self.window.set_size(1080, 720)
+            self.window.show_view(MainMenu())
 
         # Load bungalow image
         asset_folder = Path("Assets/scene4_object")
@@ -115,6 +135,8 @@ class BungalowView(BaseView.BaseView):
             )
         )
 
+
+
     def on_update(self, dt):
 
         # Accumulate particle spawning time
@@ -157,6 +179,10 @@ class BungalowView(BaseView.BaseView):
         if not self.dialogueBox.closed:
             self.dialogueBox.update(dt)
 
+        # Show button after all bungalow dialogues finish
+        if self.dialogueBox.closed:
+            self.show_back_button()
+
 
     def on_draw(self):
 
@@ -176,6 +202,9 @@ class BungalowView(BaseView.BaseView):
         if not self.dialogueBox.closed:
             self.dialogueBox.draw()
 
+        self.window.default_camera.use()
+        self.ui_manager.draw()
+
     def on_key_press(self, key, modifiers):
 
         # Press SPACE to continue dialogue
@@ -191,10 +220,16 @@ class BungalowView(BaseView.BaseView):
         super().on_show_view()
 
         # start bg music
-        self.musicPlayer = SoundManager.bungalow.play()
+        Sound.play_bgm(SoundManager.bungalow)
 
     def on_hide_view(self):
-        if self.musicPlayer is not None:
-            self.musicPlayer.pause()
+        Sound.stop_bgm()
 
         super().on_hide_view()
+
+    def show_back_button(self):
+        if self.backButtonVisible:
+            return
+
+        self.backButtonVisible = True
+        self.ui_manager.add(self.backButton)
