@@ -8,6 +8,7 @@ from Objects.Scene2.Layout import MENU_ON_TABLE
 from Objects.Scene2.Common import draw_hint
 
 from Objects.Scene2.MenuBook import MenuBook
+from Objects.Ipad import Ipad
 from Objects.ImageObject import ImageObject
 from Objects.ObjectsManager import ObjectsManager
 from Objects.Scene3.TreePot import TreePot
@@ -46,6 +47,12 @@ class Scene3(BaseView.BaseView):
         self.menu_book.table_pos = (int((1300 - self.camera.position[0]) * self.camera.zoom + self.WORLD_W / 2),
                                     int((300 - self.camera.position[1]) * self.camera.zoom + self.WORLD_H / 2))
 
+        # Minigame Objects
+        self.ipad = Ipad(MENU_ON_TABLE[0], 300, on_finished=lambda: self.finish_minigame())
+        self.ipad.place(self.ipad.rest_pos[0], -80, self.ipad.rest_scale, 0)
+        self.ipad.alpha = 0
+        self.ipad_behind_table = True
+
         # outside Objects
         self.objManager.addObject(ImageObject(name="outside", image_path=r"Assets/Scene3_Object/Scene3_outside.png", center_x=1920/2,
                                               center_y=1080/2, w = 1920, h = 1080, layer = 0))
@@ -60,25 +67,8 @@ class Scene3(BaseView.BaseView):
         # scene start
         self.menu_book.deliver()
 
-    def setOrderFee(self):
-        for name, count, price in self.orderList:
-            self.ORDER_FEE += price * count
-        print("Order Fee: ", self.ORDER_FEE)
-
-    # Ordering methods
-    def doneOrder(self):
-        if self.fade_time is None:
-            self.money_hud.lock()
-            self.fade_time = 0.0
-            self.window.set_mouse_cursor(None)
-            self.orderList = self.menu_book.ordered_items()
-            self.setOrderFee()
-
-    def on_order(self, name, price):
-        self.money_hud.spend(price, name)
-
     # mouse position on window -> ui camera position
-    def to_ui(self, x, y):
+    def mouse_to_ui(self, x, y):
         self.ui_camera.viewport = self.camera.viewport
         wx, wy, wz = self.ui_camera.unproject((x, y))
         return wx, wy
@@ -88,11 +78,31 @@ class Scene3(BaseView.BaseView):
         if self.phase == 0:
             self.menu_book.deliver()
         elif self.phase == 1:
-            self.menu_book.deliver()
+            self.phase = 2
         elif self.phase == 2:
-            self.menu_book.deliver()
+            return
         else:
             self.phase = 0
+
+    # Ordering methods
+    def setOrderFee(self):
+        for name, count, price in self.orderList:
+            self.ORDER_FEE += price * count
+        print("Order Fee: ", self.ORDER_FEE)
+
+    def doneOrder(self):
+        if self.fade_time is None:
+            self.fade_time = 0.0
+            self.window.set_mouse_cursor(None)
+            self.orderList = self.menu_book.ordered_items()
+            self.setOrderFee()
+
+    def on_order(self, name, price):
+        self.money_hud.spend(price, name)
+
+    # Minigame Methods
+    def finish_minigame(self):
+        self.nextPhase()
 
     def on_update(self, dt):
         self.time += dt
@@ -124,7 +134,7 @@ class Scene3(BaseView.BaseView):
 
     def on_mouse_motion(self, x, y, dx, dy):
         if self.phase == 0:
-            wx, wy = self.to_ui(x, y)
+            wx, wy = self.mouse_to_ui(x, y)
             self.menu_book.on_mouse_motion(wx, wy)
             over = self.menu_book.dish_at(wx, wy) is not None
             if over != self.hand_cursor:
@@ -134,11 +144,11 @@ class Scene3(BaseView.BaseView):
 
     def on_mouse_press(self, x, y, button, modifiers):
         if self.phase == 0 and button == arcade.MOUSE_BUTTON_LEFT and self.fade_time is None:
-            self.menu_book.on_mouse_press(*self.to_ui(x, y))
+            self.menu_book.on_mouse_press(*self.mouse_to_ui(x, y))
 
     def on_mouse_release(self, x, y, button, modifiers):
         if self.phase == 0 and button == arcade.MOUSE_BUTTON_LEFT:
-            self.menu_book.on_mouse_release(*self.to_ui(x, y))
+            self.menu_book.on_mouse_release(*self.mouse_to_ui(x, y))
 
     def on_key_press(self, key, modifiers):
         if self.phase == 0:

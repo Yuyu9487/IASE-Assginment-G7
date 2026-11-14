@@ -36,7 +36,7 @@ class BaseView(arcade.View):
         self.ui_manager.disable()
 
     # mouse position on window -> position on world
-    def to_world(self, x, y):
+    def mouse_to_world(self, x, y):
         p = self.camera.unproject((x, y))
         return p.x, p.y
 
