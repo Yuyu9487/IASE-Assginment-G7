@@ -29,8 +29,18 @@ class Scene4(BaseView.BaseView):
         self.background = arcade.load_texture(str(asset_folder / 'Full counter scene.PNG'))
         self.cashier = arcade.Sprite(str(asset_folder / 'Cashier.PNG'), scale=0.2)
         self.cashier.center_x, self.cashier.center_y = 450, 300
-        self.wallet = Wallet(asset_folder)
-        self.payment = Payment(total_price=BaseView.BaseView.ORDER_FEE * 100)
+
+        # get player's remaining money
+        player_money = BaseView.BaseView.MONEY
+
+        # GET TOTAL ORDER
+        order_fee = BaseView.BaseView.ORDER_FEE
+
+        self.wallet = Wallet(asset_folder, money_rm=player_money)
+        self.payment = Payment(total_price=int(round(order_fee * 100)))
+
+        print(f"player money: RM{player_money:.2f}")
+        print(f"order fee: RM{order_fee:.2f}")
         self.changeTexture = arcade.load_texture(str(asset_folder / "Changes.PNG"))
 
         # Change money states

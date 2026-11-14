@@ -22,7 +22,7 @@ class Wallet:
         ("20 sen", "20sen.PNG"), ("50 sen", "50sen.PNG"),
     ]
 
-    def __init__(self, asset_folder):
+    def __init__(self, asset_folder, money_rm=100):
         self.closed = arcade.load_texture(str(asset_folder / 'wallet.PNG'))
         self.half = arcade.load_texture(str(asset_folder / 'half_open.PNG'))
         self.full = arcade.load_texture(str(asset_folder / 'fully_open.PNG'))
@@ -30,11 +30,58 @@ class Wallet:
         self.showClosingWallet = False
         self.closingWalletTimer = 0.0
         self.closingWalletDuration = 1.0
+
+        # Get available money from previous scene
+        remaining = max(0, int(round(money_rm * 100)))
+
+        # Original denominations (in sen)
+        money_values = {
+            "RM 100": 10000,
+            "RM 50": 5000,
+            "RM 10": 1000,
+            "RM 5": 500,
+            "50 sen": 50,
+            "20 sen": 20,
+            "10 sen": 10,
+            "5 sen": 5
+        }
+
         self.moneySprites = arcade.SpriteList()
-        for amount, filename in self.MONEY_FILES:
-            self.moneySprites.append(MoneyObject(amount, asset_folder / filename,
-                                                 self.BOUNDS[amount]))
+
         self.draggedMoney = None
+
+        # Store quantity of each denomination
+        self.moneyCounts = {}
+
+        # Start from largest denomination
+        for amount, filename in sorted(
+            self.MONEY_FILES,
+            key=lambda item: money_values[item[0]],
+            reverse=True
+        ):
+
+            value = money_values[amount]
+
+            # Calculate how many notes / coins are needed
+            count = remaining // value
+
+            # Calculate remaining money
+            remaining = remaining % value
+
+            self.moneyCounts[amount] = count
+
+            # Create the required number of money objects
+            for i in range(count):
+                money = MoneyObject(
+                    amount,
+                    asset_folder / filename,
+                    self.BOUNDS[amount]
+                )
+
+                self.moneySprites.append(money)
+
+            print(f"{amount}: {count}")
+
 
 
         # Debug actual hitbox positions
@@ -119,11 +166,26 @@ class Wallet:
     def release(self, x, y):
         if self.draggedMoney is None:
             return None
-        amount = (self.draggedMoney.amount
-                  if 350 <= x <= 600 and 270 <= y <= 420 else None)
-        self.draggedMoney.reset_position()
+
+        money = self.draggedMoney
+
+        # Check payment area
+        if 350 <= x <= 600 and 270 <= y <= 420:
+
+            amount = money.amount
+
+            # Remove used money from wallet
+            self.moneySprites.remove(money)
+
+            self.draggedMoney = None
+
+            return amount
+
+        # Return money if dropped outside payment area
+        money.reset_position()
         self.draggedMoney = None
-        return amount
+
+        return None
 
     def start_closing(self):
         if self.stage != 2 or self.showClosingWallet:
