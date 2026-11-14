@@ -1,4 +1,3 @@
-"""Invisible click region that inherits teammate's InteractableObject."""
 import arcade
 from Objects.InteractableObject import InteractableObject
 
@@ -10,7 +9,7 @@ class RestaurantItem(InteractableObject):
         center_x=450
         center_y=250
 
-         # Convert world coordinates to local coordinates
+         # convert world coordinates to local coordinates
         rect = arcade.LBWH(
             left - center_x,
             bottom - center_y,
@@ -18,7 +17,6 @@ class RestaurantItem(InteractableObject):
             top - bottom
         )
 
-        # Use teammate's parent class
         super().__init__(
             name,
             str(image_path),
@@ -32,7 +30,7 @@ class RestaurantItem(InteractableObject):
             canDrag=False
         )
 
-        # Synchronize hitbox position with sprite center
+        # synchronize hitbox position with sprite center
         self.hit_box.position = (
             self.center_x,
             self.center_y

@@ -1,4 +1,3 @@
-"""Scene4 coordinator. Keeps the original gameplay; delegates to 4 small classes."""
 import arcade
 import arcade.gui
 import BaseView
@@ -14,17 +13,16 @@ from Objects.Scene4.BungalowView import BungalowView
 from Objects.Sound import Sound
 from UIComponents.Button import Button
 
-
-
 class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
-        # testing good or bad end
+
+        # testing good or bad ending
         BaseView.BaseView.HELPED
 
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
-        # Change this path only if your existing project asset folder differs.
+
         asset_folder = Path(r'Assets\scene4_object')
         self.background = arcade.load_texture(str(asset_folder / 'Full counter scene.PNG'))
         self.cashier = arcade.Sprite(str(asset_folder / 'Cashier.PNG'), scale=0.2)
@@ -33,7 +31,7 @@ class Scene4(BaseView.BaseView):
         # get player's remaining money
         player_money = BaseView.BaseView.MONEY
 
-        # GET TOTAL ORDER
+        # get total order fee
         order_fee = BaseView.BaseView.ORDER_FEE
 
         self.wallet = Wallet(asset_folder, money_rm=player_money)
@@ -52,30 +50,28 @@ class Scene4(BaseView.BaseView):
         self.blackoutTimer = 0.0
         self.blackoutDuration = 1.2
 
-
-        # Load bomb and explosion images
+        # Load bom and explosion images
         self.bombTexture = arcade.load_texture(str(asset_folder / "bom.PNG"))
 
         self.explosionTexture = arcade.load_texture(str(asset_folder / "explosion.PNG"))
 
-        # Two-stage explosion effect
+        # explosion effect
         self.effectStage = None
         self.effectTimer = 0.0
 
-        # Animation durations
+        # animation durations
         self.bombDuration = 0.1
         self.explosionDuration = 0.6
 
-        # Effect position (center of Changes.PNG)
+        # effect position of changes
         self.effectX = 450
         self.effectY = 230
-
 
         self.police = Police(asset_folder)
 
         # happy ending
         self.happyEndingStarted = False
-        # load pic
+        
         self.happyTexture = arcade.load_texture(r"Assets\characters\secret\happy.png")
 
         self.dialogOpen = False
@@ -94,7 +90,34 @@ class Scene4(BaseView.BaseView):
         self.restaurant = RestaurantObjects(asset_folder, self.show_menu_dialog,
                                             self.show_history_dialog)
 
-        # Ending button
+        # Ending decision menu button
+        self.changeEndingButton = Button(
+            "Change Your Decision",
+            450, 145,
+            300, 50,
+            hover_sound=SoundManager.waiter
+        )
+
+        self.changeEndingButtonVisible = False
+
+        @self.changeEndingButton.event("on_click")
+        def change_ending(event):
+
+            from Objects.Scene4.EndingMenu import EndingMenu
+
+            if self.police.showJail:
+                ending = "Bad Ending"
+            elif self.payment.paymentSuccess:
+                ending = "Normal Ending"
+            else:
+                ending = "Scene 4"
+
+            self.window.show_view(
+                EndingMenu(ending)
+            )
+
+        
+        # Back to main menu button
         self.endingButton = Button(
             "Back to Main Menu",
             450, 70,
@@ -109,10 +132,9 @@ class Scene4(BaseView.BaseView):
             Sound.stop_bgm()
 
             from MainMenu import MainMenu
+
             self.window.set_size(1080, 720)
             self.window.show_view(MainMenu())
-
-
 
     def on_show_view(self):
         super().on_show_view()
@@ -126,7 +148,7 @@ class Scene4(BaseView.BaseView):
             self.pauseMenu.update(dt)
             return
 
-        # Stage 1: Bomb scaling animation
+        # bomb scaling animation
         if self.effectStage == "bom":
 
             self.effectTimer += dt
@@ -142,8 +164,7 @@ class Scene4(BaseView.BaseView):
 
             return
 
-
-        # Stage 2: Explosion scaling and fade-out
+        # explosion scaling and fade-out
         if self.effectStage == "explosion":
 
             self.effectTimer += dt
@@ -160,8 +181,7 @@ class Scene4(BaseView.BaseView):
 
             return
 
-
-        # Update blackout effect
+        # update blackout effect
         if self.blackoutActive:
 
             self.blackoutTimer += dt
@@ -181,16 +201,16 @@ class Scene4(BaseView.BaseView):
 
             return
 
-        # Closing wallet freezes other animations (original behavior).
+        # stop other animation when close wallet
         if self.wallet.showClosingWallet:
             if self.wallet.update(dt):
                 if self.payment.confirm():
                     self.paymentMessage = 'Payment Successful!'
 
-                    # Check if player has change
+                    # player got change
                     self.changeAvailable = self.payment.change > 0
 
-                    # check if the player paid more than money
+                    # player paid more
                     if self.changeAvailable:
                         self.endDialogueBox.addDialog(
                             Dialogue(f"Here is your change of RM{self.payment.change / 100:.2f}.",
@@ -219,12 +239,12 @@ class Scene4(BaseView.BaseView):
 
         event = self.police.update(dt, self.cashier)
 
-        # Trigger dialogue only when the police arrives
+        # dialog when police arrive
         if event == 'dialogue' and self.payment.paymentFailed:
 
             if BaseView.BaseView.HELPED:
 
-                # Happy ending
+                # happy ending
                 self.happyEndingStarted = True
 
                 self.endDialogueBox.addDialog(
@@ -244,7 +264,7 @@ class Scene4(BaseView.BaseView):
 
             else:
 
-                # Original arrest ending
+                # normal ending
                 self.endDialogueBox.addDialog(
                     Dialogue(
                         "You don't have enough money!",
@@ -261,14 +281,14 @@ class Scene4(BaseView.BaseView):
                     )
                 )
 
-            # Start dialogue for BOTH endings
+            # start dialogue for both endings
             self.endDialogueStarted = True
 
 
         if self.endDialogueStarted:
             self.endDialogueBox.update(dt)
 
-            # Payment successful
+            # payment successful
             if self.payment.paymentSuccess and self.endDialogueBox.closed:
 
                 self.successDialogueClosed = True
@@ -282,7 +302,7 @@ class Scene4(BaseView.BaseView):
 
                     print("Payment completed. Objects unlocked.")
 
-            # Payment failed
+            # payment failed
             elif self.payment.paymentFailed and self.endDialogueBox.closed:
 
                 self.endDialogueStarted = False
@@ -325,7 +345,7 @@ class Scene4(BaseView.BaseView):
             arcade.draw_texture_rect(self.changeTexture, arcade.LBWH(0,0,900,500))
 
         
-        # Stage 1: Draw growing bomb
+        # draw growing bomb
         if self.effectStage == "bom":
 
             progress = min(
@@ -333,7 +353,7 @@ class Scene4(BaseView.BaseView):
                 self.effectTimer / self.bombDuration
             )
 
-            # Bomb grows from 80px to 180px
+            # bomb grows
             size = 80 + (100 * progress)
 
             arcade.draw_texture_rect(
@@ -347,7 +367,7 @@ class Scene4(BaseView.BaseView):
             )
 
 
-        # Stage 2: Draw expanding and fading explosion
+        # draw expanding and fading explosion
         elif self.effectStage == "explosion":
 
             progress = min(
@@ -355,10 +375,10 @@ class Scene4(BaseView.BaseView):
                 self.effectTimer / self.explosionDuration
             )
 
-            # Explosion grows from 150px to 550px
+            # explosion grows
             size = 150 + (400 * progress)
 
-            # Alpha decreases from 255 to 0
+            # alpha decreases from 255 to 0
             alpha = max(
                 0,
                 min(255, int(255 * (1 - progress)))
@@ -380,7 +400,7 @@ class Scene4(BaseView.BaseView):
         self.pauseMenu.draw()
         self.ui_manager.draw()
 
-        # Draw blackout above everything
+        # draw blackout above everything
         if self.blackoutActive:
             arcade.draw_rect_filled(
                 arcade.XYWH(
@@ -408,7 +428,7 @@ class Scene4(BaseView.BaseView):
         if self.blackoutActive or self.effectStage is not None:
             return
 
-        # Detect click on change money
+        # detect click on change money
         if self.showChangeMoney and button == arcade.MOUSE_BUTTON_LEFT:
 
             if 365 <= x <= 517 and 186 <= y <= 273:
@@ -509,6 +529,11 @@ class Scene4(BaseView.BaseView):
 
         self.endingButtonVisible = True
         self.ui_manager.add(self.endingButton)
+
+        # Show option to explore other endings
+        if not self.changeEndingButtonVisible:
+            self.changeEndingButtonVisible = True
+            self.ui_manager.add(self.changeEndingButton)
 
 
 

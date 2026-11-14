@@ -1,4 +1,3 @@
-
 import arcade
 import BaseView
 import random
@@ -21,12 +20,13 @@ class BungalowView(BaseView.BaseView):
         # number of stars per second
         self.starEmissionRate = 20
 
-        # Accumulate time for spawning particles
+        # time for spawning particles
         self.starSpawnTimer = 0.0
 
         # kitten sound
         self.endingSoundPlayed = False
 
+        # back to Main Menu button
         self.backButton = Button(
             "Back to Main Menu",
             450, 70,
@@ -38,14 +38,36 @@ class BungalowView(BaseView.BaseView):
 
         @self.backButton.event("on_click")
         def back_to_menu(event):
+
             Sound.stop_bgm()
 
             from MainMenu import MainMenu
-            # Restore Main Menu window size
+
+            # restore Main Menu window size
             self.window.set_size(1080, 720)
+
             self.window.show_view(MainMenu())
 
-        # Load bungalow image
+
+        # change ending button
+        self.changeEndingButton = Button(
+            "Change Your Decision",
+            450, 145,
+            300, 50,
+            hover_sound=SoundManager.waiter
+        )
+
+        self.changeEndingButtonVisible = False
+
+        @self.changeEndingButton.event("on_click")
+        def change_ending(event):
+
+            from Objects.Scene4.EndingMenu import EndingMenu
+
+            self.window.show_view(
+                EndingMenu("Good Ending")
+            )
+
         asset_folder = Path("Assets/scene4_object")
 
         self.background = arcade.load_texture(
@@ -69,7 +91,7 @@ class BungalowView(BaseView.BaseView):
             )
         )
 
-        # Add ending dialogues
+        # add ending dialogues
         self.dialogueBox.addDialog(
             Dialogue(
                 "Sometimes, even a small act of kindness can change someone's life.",
@@ -139,17 +161,17 @@ class BungalowView(BaseView.BaseView):
 
     def on_update(self, dt):
 
-        # Accumulate particle spawning time
+        # particle spawning time
         self.starSpawnTimer += dt * self.starEmissionRate
 
-        # Generate new star particles
+        # new star particles
         while self.starSpawnTimer >= 1.0:
 
-            # Random position in the night sky
+            # random position in the night sky
             x = random.uniform(120, 880)
             y = random.uniform(430, 490)
 
-            # Create ShineParticle using teammate's class
+            # create ShineParticle using Particle class
             star = ShineParticle(
                 x=x,
                 y=y,
@@ -165,30 +187,28 @@ class BungalowView(BaseView.BaseView):
 
             print("active stars: ", len(self.starParticles))
 
-        # Update existing particles
+        # update existing particles
         for star in self.starParticles:
             star.update(dt)
 
-        # Remove expired particles
+        # remove expired particles
         self.starParticles = [
             star for star in self.starParticles
             if not star.is_dead
         ]
 
-        # Keep original bungalow dialogue
+        # keep original bungalow dialogue
         if not self.dialogueBox.closed:
             self.dialogueBox.update(dt)
 
-        # Show button after all bungalow dialogues finish
+        # show button after all bungalow dialogues finish
         if self.dialogueBox.closed:
             self.show_back_button()
-
 
     def on_draw(self):
 
         super().on_draw()
 
-        # Draw bungalow background
         arcade.draw_texture_rect(
             self.background,
             arcade.LBWH(0, 0, 900, 500)
@@ -207,7 +227,6 @@ class BungalowView(BaseView.BaseView):
 
     def on_key_press(self, key, modifiers):
 
-        # Press SPACE to continue dialogue
         if key == arcade.key.SPACE:
 
             if not self.dialogueBox.closed:
@@ -233,3 +252,7 @@ class BungalowView(BaseView.BaseView):
 
         self.backButtonVisible = True
         self.ui_manager.add(self.backButton)
+
+        if not self.changeEndingButtonVisible:
+            self.changeEndingButtonVisible = True
+            self.ui_manager.add(self.changeEndingButton)

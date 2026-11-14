@@ -1,4 +1,3 @@
-"""Scene 4 money object. Uses the team's InteractableObject base class."""
 import arcade
 from Objects.InteractableObject import InteractableObject
 
@@ -9,13 +8,13 @@ class MoneyObject(InteractableObject):
 
         left, right, bottom, top = bounds
 
-        # Convert world coordinates to local coordinates
+        # convert world coordinates to local coordinates
         local_left = left - center_x
         local_right = right - center_x
         local_bottom = bottom - center_y
         local_top = top - center_y
 
-        # Pass local hitbox coordinates to parent class
+        # pass local hitbox coordinates to parent class
         rect = arcade.LBWH(
             local_left,
             local_bottom,
@@ -36,8 +35,8 @@ class MoneyObject(InteractableObject):
             canDrag=True
         )
 
-        # Use the original scene coordinate bounds
-        # Convert them to sprite-local hitbox points
+        # use original scene coordinate bounds
+        # convert them to sprite-local hitbox points
         self.hit_box = arcade.hitbox.HitBox([
             (left - self.center_x, bottom - self.center_y),
             (right - self.center_x, bottom - self.center_y),
@@ -45,14 +44,12 @@ class MoneyObject(InteractableObject):
             (left - self.center_x, top - self.center_y)
         ])
 
-        # Ensure hitbox uses sprite's world position
+        # hitbox uses sprite's world position
         self.hit_box.position = (self.center_x, self.center_y)
 
         self.amount = amount
         self.start_x = center_x
         self.start_y = center_y
-
-
 
     def interact(self):
         return self.amount

@@ -1,4 +1,3 @@
-"""Restaurant decorative assets, donation animation, and interactive click areas."""
 import arcade
 from Objects.Scene4.restaurantItem import RestaurantItem
 from SoundManager import SoundManager
@@ -24,7 +23,7 @@ class RestaurantObjects:
         # track whether vase is broken
         self.isVaseBroken = False
 
-        # Coordinates exactly match the original Scene4, preserving elif priority.
+        # coordinates exactly match the original Scene4, preserving elif priority.
         self.items = [
             RestaurantItem('Flower', asset_folder/'flower.PNG', (710,820,150,270), self.flower_click),
             RestaurantItem('Donation', asset_folder/'donation.PNG', (825,895,165,245), self.donation_click),
@@ -68,14 +67,13 @@ class RestaurantObjects:
     def click(self, x, y, wallet_stage, success_dialogue_closed):
         for item in self.items:
 
-            # Keep original menu restrictions
+            # original menu
             if item.name == "Menu" and not (
                 wallet_stage == -1 or
                 (wallet_stage == -2 and success_dialogue_closed)
             ):
                 continue
 
-            # Use teammate's inherited hitbox detection
             if item.check_collide_with_point(x, y):
 
                 item.interact()
@@ -90,14 +88,14 @@ class RestaurantObjects:
 
             self.coin.center_y -= self.coinSpeed * dt
 
-            # Coin reaches donation area
+            # coin reaches donation area
             if self.coin.center_y <= 175:
 
                 self.coinFalling = False
                 self.coin.center_y = 175
                 self.showCoin = True
 
-                # Generate particles only once
+                # generate particles  once
                 for i in range(20):
 
                     particle = ShineParticle(
@@ -111,11 +109,11 @@ class RestaurantObjects:
 
                     self.coinParticles.append(particle)
 
-        # Update existing particles every frame
+        # update existing particles every frame
         for particle in self.coinParticles:
             particle.update(dt)
 
-        # Remove expired particles
+        # remove expired particles
         self.coinParticles = [
             particle for particle in self.coinParticles
             if not particle.is_dead
@@ -136,6 +134,6 @@ class RestaurantObjects:
         if self.showCoin:
             arcade.draw_sprite(self.coin)
 
-        # Draw coin sparkle effect
+        # draw coin sparkle effect
         for particle in self.coinParticles:
             particle.draw()

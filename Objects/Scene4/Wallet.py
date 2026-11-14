@@ -1,4 +1,3 @@
-"""Wallet images, 8 money overlays, and close-wallet transition."""
 import arcade
 from Objects.Scene4.moneyObjects import MoneyObject
 from SoundManager import SoundManager
@@ -31,10 +30,9 @@ class Wallet:
         self.closingWalletTimer = 0.0
         self.closingWalletDuration = 1.0
 
-        # Get available money from previous scene
+        # get available money from previous scene
         remaining = max(0, int(round(money_rm * 100)))
 
-        # Original denominations (in sen)
         money_values = {
             "RM 100": 10000,
             "RM 50": 5000,
@@ -50,10 +48,10 @@ class Wallet:
 
         self.draggedMoney = None
 
-        # Store quantity of each denomination
+        # store quantity of each denomination
         self.moneyCounts = {}
 
-        # Start from largest denomination
+        # start from largest denomination
         for amount, filename in sorted(
             self.MONEY_FILES,
             key=lambda item: money_values[item[0]],
@@ -62,15 +60,15 @@ class Wallet:
 
             value = money_values[amount]
 
-            # Calculate how many notes / coins are needed
+            # calculate money
             count = remaining // value
 
-            # Calculate remaining money
+            # calculate remaining money
             remaining = remaining % value
 
             self.moneyCounts[amount] = count
 
-            # Create the required number of money objects
+            # create the required number of money objects
             for i in range(count):
                 money = MoneyObject(
                     amount,
@@ -82,9 +80,7 @@ class Wallet:
 
             print(f"{amount}: {count}")
 
-
-
-        # Debug actual hitbox positions
+        # debug actual hitbox positions
         for money in self.moneySprites:
 
             left, right, bottom, top = self.BOUNDS[money.amount]
@@ -112,10 +108,10 @@ class Wallet:
 
             for money in reversed(list(self.moneySprites)):
 
-                # Actual hitbox position in world coordinates
+                # actual hitbox position
                 actual_points = money.hit_box.get_adjusted_points()
 
-                # Call teammate's hitbox detection method
+                # call hitbox detection method
                 collided = money.check_collide_with_point(x, y)
 
                 print("Money:", money.amount)
@@ -130,11 +126,7 @@ class Wallet:
 
                     SoundManager.money_click.play()
                     return True
-                
-            # if money.amount == "RM 100":
-            #     print("Hitbox position:", money.hit_box.position)
-            #     print("Hitbox points:", money.hit_box.get_adjusted_points())
-            #     print("Collision:", money.check_collide_with_point(x, y))
+
 
         if self.stage in (0, 1):
             if 240 <= x <= 830 and 100 <= y <= 360:
@@ -169,19 +161,19 @@ class Wallet:
 
         money = self.draggedMoney
 
-        # Check payment area
+        # check payment area
         if 350 <= x <= 600 and 270 <= y <= 420:
 
             amount = money.amount
 
-            # Remove used money from wallet
+            # remove used money from wallet
             self.moneySprites.remove(money)
 
             self.draggedMoney = None
 
             return amount
 
-        # Return money if dropped outside payment area
+        # return money if dropped outside payment area
         money.reset_position()
         self.draggedMoney = None
 
