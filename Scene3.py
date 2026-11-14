@@ -12,6 +12,8 @@ from Objects.Ipad import Ipad
 from Objects.ImageObject import ImageObject
 from Objects.ObjectsManager import ObjectsManager
 from Objects.Scene3.TreePot import TreePot
+from SoundManager import SoundManager
+from Objects.Sound import Sound
 
 CHARACTER_FRAMES = []          # e.g. ["Assets/characters/protagonist/take_ipad_0.png", ...]
 CHARACTER_POS = (285, 170)     # centre of the frames in the world (next to the chair)
@@ -192,6 +194,11 @@ class Scene3(BaseView.BaseView):
             a = int(255 * (1 - min(1.0, self.t / TIMES["enter"])))
             arcade.draw_lrbt_rectangle_filled(0, self.WORLD_W, 0, self.WORLD_H, (0, 0, 0, a))
         self.ui_manager.draw()
+
+    # background music when the scene opens
+    def on_show_view(self):
+        super().on_show_view()
+        Sound.play_bgm(SoundManager.home)
 
     def on_update(self, dt):
         self.time += dt

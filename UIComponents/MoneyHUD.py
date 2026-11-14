@@ -5,9 +5,12 @@ MoneyHUD - money display in the top-right corner.
     hud.spend(25, "Burger")     # money -> 75, number counts down, panel pulses
     hud.update(dt); hud.draw()
 
+spend() also takes the amount off BaseView.MONEY (the money shared by all scenes).
 Money is allowed to go below zero (shown in red, e.g. -$16).
 """
 import arcade
+
+import BaseView
 
 TEXT = (240, 225, 190)
 NEGATIVE = (255, 110, 100)
@@ -50,6 +53,7 @@ class MoneyHUD:
         if self.locked:
             return
         self.money -= amount
+        BaseView.BaseView.MONEY -= amount     # the shared wallet, so the next scenes see the real amount
         self.pulse = 1.0
         if name:
             self.toast.text = f"{name} ordered  -${amount}"
