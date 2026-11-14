@@ -3,12 +3,11 @@ from Objects.ObjectsManager import ObjectsManager
 import arcade
 import Images.img_transform as img_t
 
-class Dinnerware(InteractableObject):
+class FoodPart(InteractableObject):
     def __init__(self, objectManager : ObjectsManager, name : str, image_path : str, center_x : float, center_y : float, w : float, h: float,
                  layer: int, rect: arcade.types.Rect):
         super().__init__(name, image_path, center_x, center_y, w, h, layer, rect, False, False)
         self.objectsManager = objectManager
-        self.foodPiece = None
 
     def interact(self):
         return

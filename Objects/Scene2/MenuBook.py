@@ -128,6 +128,21 @@ class MenuBook(animationObject):
             self.visible = True
             self.open_button.visible = True
 
+    def reset(self):
+        self.state = "waiting"
+        self.visible = False
+        self.spread = 0
+        self.flip_t = self.flip_dir = None
+        self.zoom_t = self.hold_t = 0.0
+        self.overlay_alpha = 0
+        self.drag_start = self.press_dish = None
+        for button in (self.open_button, self.close_button, self.done_button):
+            button.visible = False
+            button.hover = False
+        for dish in self.orders.dishes:
+            dish.count = 0
+        self._refresh_spread()
+
     def open(self):
         if self.state != "on_table":
             return
