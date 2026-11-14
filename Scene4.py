@@ -106,7 +106,7 @@ class Scene4(BaseView.BaseView):
 
     def on_show_view(self):
         super().on_show_view()
-        Sound.play_bgm(SoundManager.title)
+        Sound.play_bgm(SoundManager.home)
 
     def on_hide_view(self):
         super().on_hide_view()
