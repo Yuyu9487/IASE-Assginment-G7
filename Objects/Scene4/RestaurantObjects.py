@@ -2,6 +2,8 @@
 import arcade
 from Objects.Scene4.restaurantItem import RestaurantItem
 from SoundManager import SoundManager
+import random
+from Particles.Particle import ShineParticle
 
 
 class RestaurantObjects:
@@ -17,6 +19,7 @@ class RestaurantObjects:
         self.showCoin = False
         self.coinFalling = False
         self.coinSpeed = 150
+        self.coinParticles=[]
 
         # track whether vase is broken
         self.isVaseBroken = False
@@ -45,6 +48,10 @@ class RestaurantObjects:
         self.coin.center_x, self.coin.center_y = 450, 350
         self.showCoin = True
         self.coinFalling = True
+
+        # clear previous sparkle particles
+        self.coinParticles=[]
+
         SoundManager.donation.play()
 
     def desktop_click(self):
@@ -78,12 +85,41 @@ class RestaurantObjects:
         return False
 
     def update(self, dt):
+        # Coin falling animation
         if self.coinFalling:
+
             self.coin.center_y -= self.coinSpeed * dt
+
+            # Coin reaches donation area
             if self.coin.center_y <= 175:
+
                 self.coinFalling = False
-                self.showCoin = True
                 self.coin.center_y = 175
+                self.showCoin = True
+
+                # Generate particles only once
+                for i in range(20):
+
+                    particle = ShineParticle(
+                        x=855 + random.uniform(-15, 15),
+                        y=215 + random.uniform(-10, 10),
+                        speedX=0,
+                        speedY=0,
+                        lifetime=random.uniform(0.5, 1.0),
+                        scale=random.uniform(5, 12)
+                    )
+
+                    self.coinParticles.append(particle)
+
+        # Update existing particles every frame
+        for particle in self.coinParticles:
+            particle.update(dt)
+
+        # Remove expired particles
+        self.coinParticles = [
+            particle for particle in self.coinParticles
+            if not particle.is_dead
+        ]
 
     def draw(self, wallet_stage, cashier):
         if wallet_stage in (-1, -2):
@@ -99,3 +135,7 @@ class RestaurantObjects:
         arcade.draw_texture_rect(self.desktop, arcade.LBWH(0,0,900,500))
         if self.showCoin:
             arcade.draw_sprite(self.coin)
+
+        # Draw coin sparkle effect
+        for particle in self.coinParticles:
+            particle.draw()
