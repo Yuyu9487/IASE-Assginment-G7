@@ -21,6 +21,10 @@ class Payment:
     def remaining(self):
         return max(0, self.totalPrice-self.totalPaid)
 
+    @property
+    def change(self):
+        return max(0, self.totalPaid - self.totalPrice)
+
     def confirm(self):
         """Return True if paid; None if already confirmed."""
         if self.paymentFinished:

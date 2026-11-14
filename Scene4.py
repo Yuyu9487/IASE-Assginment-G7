@@ -20,7 +20,7 @@ class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
         # testing good or bad end
-        BaseView.BaseView.HELPED
+        BaseView.BaseView.HELPED=True
 
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
@@ -31,6 +31,17 @@ class Scene4(BaseView.BaseView):
         self.cashier.center_x, self.cashier.center_y = 450, 300
         self.wallet = Wallet(asset_folder)
         self.payment = Payment(total_price=1500)
+        self.changeTexture = arcade.load_texture(str(asset_folder / "Changes.PNG"))
+
+        # Change money states
+        self.changeAvailable = False
+        self.showChangeMoney = False
+
+        # Blackout effect states
+        self.blackoutActive = False
+        self.blackoutTimer = 0.0
+        self.blackoutDuration = 1.2
+
         self.police = Police(asset_folder)
 
         # happy ending
@@ -85,13 +96,50 @@ class Scene4(BaseView.BaseView):
         if self.pauseMenu.visible:
             self.pauseMenu.update(dt)
             return
+
+        # Update blackout effect
+        if self.blackoutActive:
+
+            self.blackoutTimer += dt
+
+            if self.blackoutTimer >= self.blackoutDuration:
+
+                self.blackoutActive = False
+                self.blackoutTimer = 0.0
+
+                # show on edialogue after explosion
+                self.endDialogueBox = DialogBox()
+
+                self.endDialogueBox.addDialog(Dialogue("Thank you! See you again!", name="Cashier", sound=SoundManager.cashier))
+
+                # start final dialogue
+                self.endDialogueStarted = True
+
+            return
+
         # Closing wallet freezes other animations (original behavior).
         if self.wallet.showClosingWallet:
             if self.wallet.update(dt):
                 if self.payment.confirm():
                     self.paymentMessage = 'Payment Successful!'
-                    self.endDialogueBox.addDialog(
-                        Dialogue('Thank you! See you again!', name='Cashier', sound=SoundManager.cashier))
+
+                    # Check if player has change
+                    self.changeAvailable = self.payment.change > 0
+
+                    # check if the player paid more than money
+                    if self.changeAvailable:
+                        self.endDialogueBox.addDialog(
+                            Dialogue(f"Here is your change of RM{self.payment.change / 100:.2f}.",
+                            name="Cashier",
+                            sound=SoundManager.cashier
+                            )
+                        )
+
+                    else:
+
+                        self.endDialogueBox.addDialog(
+                            Dialogue('Thank you! See you again!', name='Cashier', sound=SoundManager.cashier))
+  
                     self.endDialogueStarted = True
                 else:
                     self.paymentMessage = 'Not enough money!'
@@ -162,9 +210,13 @@ class Scene4(BaseView.BaseView):
                 self.successDialogueClosed = True
                 self.endDialogueStarted = False
 
-                self.show_ending_button()
+                 # Only show change money if player overpaid
+                if self.changeAvailable:
+                    self.showChangeMoney = True
+                elif not self.endingButtonVisible:
+                    self.show_ending_button()
 
-                print("Payment completed. Objects unlocked.")
+                    print("Payment completed. Objects unlocked.")
 
             # Payment failed
             elif self.payment.paymentFailed and self.endDialogueBox.closed:
@@ -204,10 +256,25 @@ class Scene4(BaseView.BaseView):
             arcade.draw_texture_rect(self.happyTexture, arcade.LBWH(180,30,290,370))
         if self.endDialogueStarted:
             self.endDialogueBox.draw()
-        
+
+        if self.showChangeMoney:
+            arcade.draw_texture_rect(self.changeTexture, arcade.LBWH(0,0,900,500))
+
         self.window.default_camera.use()
         self.pauseMenu.draw()
         self.ui_manager.draw()
+
+        # Draw blackout above everything
+        if self.blackoutActive:
+            arcade.draw_rect_filled(
+                arcade.XYWH(
+                    self.window.width / 2,
+                    self.window.height / 2,
+                    self.window.width,
+                    self.window.height
+                ),
+                arcade.color.BLACK
+            )
 
     def on_mouse_press(self, x, y, button, modifiers):
         if self.pauseMenu.visible or self.wallet.showClosingWallet:
@@ -220,6 +287,25 @@ class Scene4(BaseView.BaseView):
             return
         if self.dialogOpen:
             return
+
+        # prevent interaction during blackout
+        if self.blackoutActive:
+            return
+
+        # Detect click on change money
+        if self.showChangeMoney and button == arcade.MOUSE_BUTTON_LEFT:
+
+            if 365 <= x <= 517 and 186 <= y <= 273:
+
+                self.showChangeMoney = False
+                self.changeAvailable = False
+
+                self.blackoutActive = True
+                self.blackoutTimer = 0.0
+
+                SoundManager.bomb.play()
+            return
+    
         if self.wallet.stage >= 0:
             if button == arcade.MOUSE_BUTTON_LEFT:
                 self.wallet.click(x, y)
@@ -237,6 +323,9 @@ class Scene4(BaseView.BaseView):
         self.wallet.drag(x, y, dx, dy)
 
     def on_mouse_release(self, x, y, button, modifiers):
+        if self.blackoutActive:
+            return
+        
         if self.pauseMenu.visible or button != arcade.MOUSE_BUTTON_LEFT:
             return
         amount = self.wallet.release(x, y)
@@ -247,6 +336,9 @@ class Scene4(BaseView.BaseView):
             print('Money returned. Can be used again!')
 
     def on_key_press(self, key, modifiers):
+        if self.blackoutActive:
+            return
+        
         self.pauseMenu.on_key_press(key, modifiers)
         if self.pauseMenu.visible or self.dialogOpen:
             return
@@ -275,7 +367,7 @@ class Scene4(BaseView.BaseView):
         self.dialogOpen = True
         self.history_dialog = arcade.gui.UIMessageBox(
             width=400, height=250,
-            message_text='Welcome to Gourmet Bar!\nDiscover our restaurant history.',
+            message_text='Welcome to Gourmet Bar!\nDiscover our restaurant history.\n\nGourmet Bar was opened since Year 2006\nThere are 4 founders who are Yap, Kaw, Lee, and Guan!',
             buttons=['Close'])
         @self.history_dialog.event('on_action')
         def on_action(event):

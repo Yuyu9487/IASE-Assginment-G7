@@ -42,6 +42,7 @@ class SoundManager:
     moving = Sound(arcade.load_sound(str(sound_folder / "moving.mp3")), 1.0)
     kitten = Sound(arcade.load_sound(str(sound_folder / "kitten.mp3")), 1.0)
     bungalow = Sound(arcade.load_sound(str(sound_folder / "bungalow.mp3")), 1.0)
+    bomb = Sound(arcade.load_sound(str(sound_folder / "bomb.mp3")), 1.0)
 
     # SoundManager.dog.play()
 
