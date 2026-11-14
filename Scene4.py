@@ -20,7 +20,7 @@ class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
         # testing good or bad end
-        BaseView.BaseView.HELPED
+        BaseView.BaseView.HELPED=True
 
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
@@ -367,7 +367,7 @@ class Scene4(BaseView.BaseView):
         self.dialogOpen = True
         self.history_dialog = arcade.gui.UIMessageBox(
             width=400, height=250,
-            message_text='Welcome to Gourmet Bar!\nDiscover our restaurant history.',
+            message_text='Welcome to Gourmet Bar!\nDiscover our restaurant history.\n\nGourmet Bar was opened since Year 2006\nThere are 4 founders who are Yap, Kaw, Lee, and Guan!',
             buttons=['Close'])
         @self.history_dialog.event('on_action')
         def on_action(event):
