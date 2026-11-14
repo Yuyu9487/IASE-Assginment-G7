@@ -25,7 +25,7 @@ class Scene4(BaseView.BaseView):
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
         # Change this path only if your existing project asset folder differs.
-        asset_folder = Path(r'C:\Users\USER\Documents\GitHub\IASE-Assginment-G7\Assets\scene4_object')
+        asset_folder = Path(r'Assets\scene4_object')
         self.background = arcade.load_texture(str(asset_folder / 'Full counter scene.PNG'))
         self.cashier = arcade.Sprite(str(asset_folder / 'Cashier.PNG'), scale=0.2)
         self.cashier.center_x, self.cashier.center_y = 450, 300
