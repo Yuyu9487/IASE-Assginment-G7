@@ -14,8 +14,9 @@ import math
 
 import arcade
 import BaseView
-from Objects.Scene2.Layout import CHAIR, TABLE, LAMP, CANDLE, CEILING_LIGHT, WALL, FLOOR
+from Objects.Scene2.Layout import CHAIR, TABLE, LAMP, CANDLE, CEILING_LIGHT
 from Objects.Scene2.ChatBubble import ChatBubble, FONT
+from Objects.Scene2.Room import Room
 from Objects.Scene2.Common import load_pic, draw_hint, ease_in_out
 from SoundManager import SoundManager
 
@@ -69,6 +70,7 @@ class Scene2(BaseView.BaseView):
         self.bubble = None
         self.bubble_hold = 0.0
         self.fade_t = None
+        self.room = Room()                   # floor, walls and windows (your pictures)
         self.hint = arcade.Text("W  A  S  D  to walk", 34, 30, (255, 241, 214), 13,
                                 font_name=FONT, anchor_y="center", bold=True)
 
@@ -159,7 +161,7 @@ class Scene2(BaseView.BaseView):
     # ------------------------------------------------------------ drawing
     def on_draw(self):
         super().on_draw()
-        self.draw_room()
+        self.room.draw(self.cx, self.eye, self.cz, self.t)
         if self.phase in ("to_table", "sit"):             # warm glow on the floor under Sam's table
             gx, gy, k = self.project(GOAL[0], 0, GOAL[1])
             a = int(90 + 60 * math.sin(self.t * 3))
@@ -183,30 +185,6 @@ class Scene2(BaseView.BaseView):
         fade = max(1 - self.t / FADE_TIME, 0 if self.fade_t is None else min(1.0, self.fade_t / FADE_TIME))
         if fade > 0:
             arcade.draw_lrbt_rectangle_filled(0, self.WORLD_W, 0, self.WORLD_H, (0, 0, 0, int(255 * fade)))
-
-    def draw_room(self):
-        """Side walls (background), ceiling, wooden floor with boards, back wall."""
-        side = tuple(int(c * 0.75) for c in WALL)
-        arcade.draw_lrbt_rectangle_filled(0, 900, 0, 500, side)
-        near = self.cz + NEAR
-
-        def flat(y, colour):                 # floor or ceiling: 4 corners from near to the back wall
-            pts = [self.project(x, y, z)[:2] for x, z in
-                   ((-ROOM_X, near), (ROOM_X, near), (ROOM_X, ROOM_Z), (-ROOM_X, ROOM_Z))]
-            arcade.draw_polygon_filled(pts, colour)
-
-        flat(CEILING, (30, 24, 20))
-        flat(0, FLOOR)
-        board = tuple(int(c * 0.8) for c in FLOOR)
-        for z in range(int(near // 100 + 1) * 100, ROOM_Z, 100):              # boards across
-            (x1, y1, _), (x2, y2, _) = self.project(-ROOM_X, 0, z), self.project(ROOM_X, 0, z)
-            arcade.draw_line(x1, y1, x2, y2, board, 2)
-        for x in range(-ROOM_X, ROOM_X + 1, 90):                              # boards along
-            (x1, y1, _), (x2, y2, _) = self.project(x, 0, near), self.project(x, 0, ROOM_Z)
-            arcade.draw_line(x1, y1, x2, y2, board, 2)
-        l, b, _ = self.project(-ROOM_X, 0, ROOM_Z)
-        r, t, _ = self.project(ROOM_X, CEILING, ROOM_Z)
-        arcade.draw_lrbt_rectangle_filled(l, r, b, t, WALL)
 
     # ------------------------------------------------------------ input
     def on_key_press(self, key, modifiers):
