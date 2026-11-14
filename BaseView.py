@@ -6,6 +6,7 @@ class BaseView(arcade.View):
     WORLD_W = 900
     SOUND_VOLUMN = 1.0
     MONEY = 0
+    ORDER_FEE = 0
     FOUND = False
     HELPED = False
 
@@ -34,7 +35,7 @@ class BaseView(arcade.View):
     def on_hide_view(self):
         self.ui_manager.disable()
 
-    # window pixels (mouse) -> game-world coordinates (undoes the camera scale + black bars)
+    # mouse position on window -> position on world
     def to_world(self, x, y):
         p = self.camera.unproject((x, y))
         return p.x, p.y

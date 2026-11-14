@@ -54,7 +54,7 @@ class MenuBook(animationObject):
     def __init__(self, x, y, w, h, screen_w, screen_h, tilt=8,
                  on_order=None, order_target=(0, 0), on_done=None):
         # the MenuBook sprite itself = the angled book photo lying on the table
-        super().__init__("MenuBook", COVER_TABLE, x, y, w, h, layer=4)   # 4 = restaurant items
+        super().__init__("MenuBook", COVER_TABLE, x, y, w, h, layer=7)   # layer: restaurant items
         self.table_pos = (x, y)
         self.tilt = tilt                    # starting angle of the zoom animation
         self.state = "waiting"

@@ -39,8 +39,6 @@ class SmokeParticle(Particle):
             arcade.types.Color(190, 190, 190, alpha)
         )
 
-
-
 class ShineParticle(Particle):
     def __init__(self, x, y, speedX, speedY, lifetime, scale):
         super().__init__(x, y, speedX, speedY, lifetime, scale)
