@@ -13,7 +13,6 @@ from UIComponents.Transition import Transition
 class MainMenu(BaseView.BaseView):
     def __init__(self):
         super().__init__(arcade.color.LIGHT_PINK)
-        
 
         self.transition = Transition(1080,720)
         self.transition.start("fadeIn")

@@ -29,7 +29,7 @@ class SmokeParticle(Particle):
         super().__init__(x, y, speedX, speedY, lifetime, scale)
 
     def draw(self):
-        # Fade away as lifetime decreases
+        #Fade away as lifetime decreases
         alpha = int(255 * max(0, self.lifetime) / self.maxLifetime)
 
         arcade.draw_circle_filled(
@@ -49,14 +49,14 @@ class ShineParticle(Particle):
         self.rotation += 180 * dt
 
     def draw(self):
-        # Shrink and fade
+        #Shrink and fade
         progress = max(0, self.lifetime / self.maxLifetime)
         size = self.scale * progress
         alpha = int(255 * progress)
 
         color = arcade.types.Color(255, 235, 130, alpha)
 
-        # Two rectangles forming a sparkle
+        #Two rectangles forming a sparkle
         arcade.draw_rect_filled(
             arcade.XYWH(self.x, self.y, size, 3),
             color,

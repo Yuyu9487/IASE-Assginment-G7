@@ -7,6 +7,7 @@ from Objects.InteractableObject import InteractableObject
 from Particles.Particle import SmokeParticle
 from Objects.Sound import Sound
 from SoundManager import SoundManager
+from Objects.Scene1.PickUp import PickUp
 
 arcade.load_font(r"Assets\fonts\LowresPixel-Regular.otf")
 
@@ -15,7 +16,7 @@ CREAM = arcade.types.Color(255, 241, 214)
 
 
 class KickInteraction(InteractableObject):
-    def __init__(self, name, image_path, x, y,player, sound=SoundManager.kick, interactionRange=100,scale=1.0):
+    def __init__(self, name, image_path, x, y,player,dialogueBox,objectManager, sound=SoundManager.kick, interactionRange=100,scale=1.0,drop="Money"):
         self.imageScale = scale
         texture = arcade.load_texture(image_path)
         w = texture.width
@@ -25,7 +26,9 @@ class KickInteraction(InteractableObject):
             arcade.XYWH(0, 0, w,h),
             isMouseInteract=False
         )
-
+        self.drop = drop #Money or Purse
+        self.dialogueBox = dialogueBox
+        self.objectsManager = objectManager
         self.player = player
         self.sound = sound
         self.interactionRange = interactionRange
@@ -42,6 +45,8 @@ class KickInteraction(InteractableObject):
         self.smoke = []
         self.smokeTimer = 0
 
+        self.prompt = "[ E ] to Kick"
+
     def loadTexture(self):
         self.image = img_t.loadImage(self.image_path)
         self.texture = img_t.createTexture(self.image, self.name)
@@ -51,12 +56,7 @@ class KickInteraction(InteractableObject):
         distanceX = abs(self.center_x - self.player.x)
         distanceY = abs(self.center_y - self.player.y)
 
-        self.isNearby = (
-            distanceX < self.interactionRange
-            and distanceY < self.interactionRange
-            and not self.isFlying
-            and not self.isGone
-        )
+        self.isNearby = (distanceX < self.interactionRange and distanceY < self.interactionRange and not self.isFlying and not self.isGone)
 
         if self.isNearby:
             self.color = (160, 160, 160)
@@ -77,8 +77,7 @@ class KickInteraction(InteractableObject):
                 self.smokeTimer = 0
 
             #Object leaves the map
-            if (self.center_x < -100 or self.center_x > 2100
-                    or self.center_y < -100 or self.center_y > 1000):
+            if (self.center_x < -100 or self.center_x > 2100 or self.center_y < -100 or self.center_y > 1000):
                 self.isGone = True
                 self.isFlying = False
                 self.alpha = 0
@@ -112,8 +111,11 @@ class KickInteraction(InteractableObject):
 
         self.isFlying = True
         self.isNearby = False
+        amount = random.choice([5,5,5,5,5,5,5,5,5,5,10,10,10,10,20,20,50])
+        obj = PickUp(self.drop,self.center_x, 175,2,self.player,self.dialogueBox,amount=amount)
+        self.objectsManager.interactable_objects.append(obj)
 
-        # Initial smoke burst
+        #Initial smoke burst
         for i in range(15):
             self.createSmoke()
 
@@ -148,7 +150,7 @@ class KickInteraction(InteractableObject):
             )
 
             arcade.draw_text(
-                "[ E ] to Kick",
+                self.prompt,
                 x, y, COFFEE, 11,
                 font_name="Lower Pixel",
                 anchor_x="center",

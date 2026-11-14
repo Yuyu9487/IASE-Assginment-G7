@@ -29,6 +29,9 @@ class SoundManager:
     coin = Sound(arcade.load_sound(str(sound_folder / "coin.mp3")), 1.0)
     found = Sound(arcade.load_sound(str(sound_folder / "found.mp3")), 0.3)
     yippe = Sound(arcade.load_sound(str(sound_folder / "yippee.mp3")), 1.0)
+    explode = Sound(arcade.load_sound(str(sound_folder / "explode.mp3")), 1.0)
+    shaking = Sound(arcade.load_sound(str(sound_folder / "shaking.mp3")), 1.0)
+    sad = Sound(arcade.load_sound(str(sound_folder / "sad.mp3")), 0.25)
 
     # scene 4
     donation = Sound(arcade.load_sound(str(sound_folder / "donation.mp3")), 1.0)

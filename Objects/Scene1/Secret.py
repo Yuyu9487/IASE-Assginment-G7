@@ -1,7 +1,7 @@
 import arcade
 import BaseView
 
-from Objects.PersonInteraction import PersonInteraction
+from Objects.Scene1.PersonInteraction import PersonInteraction
 from UIComponents.CharacterDialog import Dialogue
 from SoundManager import SoundManager
 from Objects.Sound import Sound
@@ -27,6 +27,7 @@ class Secret(PersonInteraction):
         self.player.movingRight = False
 
         if not BaseView.BaseView.FOUND and not BaseView.BaseView.HELPED:
+            Sound.play(SoundManager.sad)
             self.dialogueBox.addDialog(Dialogue("There is a handsome fellow who seems troubled."))
             self.dialogueBox.addDialog(Dialogue("I lost my purse, what am I gonna do?",name="???",sound=SoundManager.loveInterest))
             self.dialogueBox.addDialog(Dialogue("(Maybe I can help him find it!)",name="Sam",sound=SoundManager.sam))

@@ -18,7 +18,7 @@ import os
 import arcade
 from PIL import Image
 
-from Objects.samWalk import samWalk
+from Objects.Scene1.samWalk import samWalk
 from Objects.Scene2.Layout import FLOOR_Y
 
 SAM_SCALE = 0.5
