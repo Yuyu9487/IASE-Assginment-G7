@@ -1,5 +1,5 @@
 import arcade
-from Objects.PersonInteraction import PersonInteraction
+from Objects.Scene1.PersonInteraction import PersonInteraction
 from UIComponents.CharacterDialog import Dialogue
 from SoundManager import SoundManager
 
@@ -11,12 +11,13 @@ class Waiter(PersonInteraction):
             r"Assets\characters\waiter\waiterPlaceHolder.png",
             x, y,layer, player,
             sound=None,
-            scale=0.4
+            scale=0.15
         )
         self.window = window
         self.dialogueBox = dialogueBox
         self.choiceMenu = choiceMenu
         self.transition = transition
+        self.entering = False
 
         self.choiceMenu.onSelect = self.enterChoice
 
@@ -33,12 +34,14 @@ class Waiter(PersonInteraction):
     def enterChoice(self, choice):
         if choice == "Yes":
             self.transition.start("fadeOut")
+            self.entering = True
 
         elif choice == "No":
             self.dialogueBox.addDialog(Dialogue("Oh, alright! Come back anytime!",name="Waiter",sound=SoundManager.waiter))
             self.dialogueBox.on_key_press(arcade.key.SPACE, 0)
 
-    # def update(self,dt):
-    #     if self.transition.isFinished():
-    #         from Scene2 import Scene2
-    #         self.window.show_view(Scene2(arcade.csscolor.LIGHT_PINK))
+    def update(self,dt):
+        super().update(dt)
+        if self.transition.isFinished() and self.entering:
+            from Scene2 import Scene2
+            self.window.show_view(Scene2(arcade.csscolor.LIGHT_PINK))

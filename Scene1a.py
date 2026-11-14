@@ -233,7 +233,7 @@ class Scene1a(BaseView.BaseView):
             arcade.LBWH(0, 0, 900, 500)
         )
 
-        if self.samExpression is not None:
+        if self.samExpression is not None: #draw sam expression
             texture = self.sam[self.samExpression]
 
             height = 500
@@ -273,7 +273,6 @@ class Scene1a(BaseView.BaseView):
 
     def openScene1b(self):
         self.window.show_view(Scene1b(arcade.csscolor.CORNFLOWER_BLUE))
-
 
 if __name__ == "__main__":
     window = arcade.Window(1080, 720, "Scene 1a")

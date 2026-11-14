@@ -8,55 +8,78 @@ from UIComponents.CharacterDialog import Dialogue
 from SoundManager import SoundManager
 from Objects.Sound import Sound
 
-from Objects.PersonInteraction import PersonInteraction
+from Objects.Scene1.PersonInteraction import PersonInteraction
 from Particles.Particle import ShineParticle
 
 COFFEE = arcade.types.Color(104, 71, 53)
 CREAM = arcade.types.Color(255, 241, 214)
 
 
-class MoneyPickup(PersonInteraction):
-    def __init__(self, name, x, y, layer, player, dialogueBox, amount=5, imagePath=r"Assets\Scene1_Object\money.png",coinSize=1):
-        self.amount = amount
-        temp = amount
-        self.coinSize = coinSize
-        while temp >0:
-            self.coinSize += 0.1
-            temp -=5
-        super().__init__(
-            name,
-            imagePath,
-            x, y, layer, player,
-            sound=None,
-            interactionRange=50,
-            scale=0.05 * self.coinSize
-        )
+class PickUp(PersonInteraction):
+    def __init__(self, name, x, y, layer, player, dialogueBox,velocity_X=None, amount=5, imagePath=r"Assets\Scene1_Object\money.png",coinSize=1):
+        if name == "Purse":
+            imagePath = r"Assets\Scene1_Object\purse.png"
+            self.itemSize = 10
+        else:
+            self.amount = amount
+            temp = amount
+            self.itemSize = coinSize
+            while temp >0:
+                self.itemSize += 0.1
+                temp -=5
+        super().__init__(name,imagePath,x, y, layer, player,sound=None,interactionRange=50,scale=0.03 * self.itemSize)
         self.name=name
         self.dialogueBox = dialogueBox
         self.startY = y
         self.center_y = self.startY
-        self.timer = 0
 
+        self.timer = 0
         self.shineTimer = 0
         self.shines = []
 
+        #Money flying animation
+        self.isFlying = True
+        if velocity_X is None:
+            self.velocityX = random.randint(50,100)
+            if x <= player.x:
+                self.velocityX = -self.velocityX
+        else: 
+            self.velocityX = velocity_X
+        
+        self.velocityY = random.randint(200,250)
+        self.gravity = -900
+
     def update(self, dt):
-        self.timer += dt
+        if self.isFlying:
+            #Move money in an arc
+            self.center_x += self.velocityX * dt
+            self.center_y += self.velocityY * dt
+            self.velocityY += self.gravity * dt
 
-        # Hover up and down
-        self.center_y = self.startY + math.sin(self.timer * 3) * 8
+            #Invisible walls - keep money inside the map
+            self.center_x = min(self.center_x, 1900)
 
-        # Update proximity
+            #Stop falling when money reaches the ground
+            if self.center_y <= self.startY:
+                self.center_y = self.startY
+                self.isFlying = False
+
+        else:
+            #Hover after landing
+            self.timer += dt
+            self.center_y = self.startY + math.sin(self.timer * 3) * 8
+
+        #Update proximity
         super().update(dt)
+        self.isNearby = self.isNearby and not self.isFlying
 
-        # Generate shining particles
         self.shineTimer += dt
 
-        if self.shineTimer >= 0.2:
+        if self.shineTimer >= 0.1:
             self.createShine()
             self.shineTimer = 0
 
-        # Update existing particles
+        #Update existing particles
         for particle in self.shines[:]:
             particle.update(dt)
 
@@ -67,7 +90,7 @@ class MoneyPickup(PersonInteraction):
         particle = ShineParticle(
             self.center_x + random.randint(-30, 30),
             self.center_y + random.randint(-30, 30),
-            random.randint(-10, 10),
+            random.randint(-20, 20),
             random.randint(10, 30),
             0.5,
             random.randint(8, 16)

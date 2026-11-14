@@ -10,11 +10,11 @@ from UIComponents.ChoiceMenu import ChoiceMenu
 from UIComponents.MoneyHUD import MoneyHUD
 
 from Objects.ObjectsManager import ObjectsManager
-from Objects.KickInteraction import KickInteraction
+from Objects.Scene1.KickInteraction import KickInteraction
+from Objects.Scene1.ShakeInteraction import ShakeInteraction
 from Objects.Scene1.Waiter import Waiter
 from Objects.Scene1.Secret import Secret
-from Objects.samWalk import samWalk
-from Objects.MoneyPickUp import MoneyPickup
+from Objects.Scene1.samWalk import samWalk
 
 from SoundManager import SoundManager
 from Objects.Sound import Sound
@@ -56,13 +56,12 @@ class Scene1b(BaseView.BaseView):
         self.playedIntro = False
 
         self.objectsManager = ObjectsManager()
-
-        self.objectsManager.addObject(KickInteraction("Vending Machine 1",r"Assets\Scene1_Object\vendingMachine1.png",500, 210, self.sam,scale=0.9))
-        self.objectsManager.addObject(KickInteraction("Vending Machine 2",r"Assets\Scene1_Object\vendingMachine2.png",900, 210, self.sam,scale=0.9))
-        self.objectsManager.addObject(KickInteraction("Vending Machine 3",r"Assets\Scene1_Object\vendingMachine3.png",1300, 210, self.sam,scale=0.9))
-        self.objectsManager.addObject(KickInteraction("Trash Can 1",r"Assets\Scene1_Object\trashCan1.png",1900, 150, self.sam,scale=0.7))
-        self.objectsManager.addObject(KickInteraction("Trash Can 2",r"Assets\Scene1_Object\trashCan2.png",1100, 150, self.sam,scale=0.7))
-        self.objectsManager.addObject(KickInteraction("Trash Can 3",r"Assets\Scene1_Object\trashCan3.png",300, 150, self.sam,scale=0.7))
+        self.objectsManager.addObject(KickInteraction("Vending Machine 1",r"Assets\Scene1_Object\vendingMachine1.png",500, 210, self.sam,self.dialogueBox,self.objectsManager,scale=0.9))
+        self.objectsManager.addObject(KickInteraction("Vending Machine 2",r"Assets\Scene1_Object\vendingMachine2.png",900, 210, self.sam,self.dialogueBox,self.objectsManager,scale=0.9))
+        self.objectsManager.addObject(ShakeInteraction("Vending Machine 3",r"Assets\Scene1_Object\vendingMachine3.png",1300, 210, self.sam,self.dialogueBox,self.objectsManager,scale=0.9))
+        self.objectsManager.addObject(KickInteraction("Trash Can 1",r"Assets\Scene1_Object\trashCan1.png",1900, 150, self.sam,self.dialogueBox,self.objectsManager,scale=0.7,drop="Purse"))
+        self.objectsManager.addObject(KickInteraction("Trash Can 2",r"Assets\Scene1_Object\trashCan2.png",1100, 150, self.sam,self.dialogueBox,self.objectsManager,scale=0.7))
+        self.objectsManager.addObject(ShakeInteraction("Trash Can 3",r"Assets\Scene1_Object\trashCan3.png",300, 150, self.sam,self.dialogueBox,self.objectsManager,scale=0.7))
         self.objectsManager.addObject(Secret(1500, 175,1,self.sam,self.dialogueBox))
         self.objectsManager.addObject(Waiter(1650, 175,1,self.sam,self.dialogueBox,self.choiceMenu,self.transition,self.window))
 
@@ -88,10 +87,7 @@ class Scene1b(BaseView.BaseView):
             self.sam.update(dt)
 
             halfSamWidth = self.sam.currentTexture.width * self.sam.scale / 2
-            halfSamHeight = self.sam.currentTexture.height * self.sam.scale / 2
-
             self.sam.x = max(halfSamWidth,min(self.sam.x, self.mapWidth - halfSamWidth))
-            self.sam.y = max(halfSamHeight,min(self.sam.y, self.mapHeight - halfSamHeight))
 
             self.objectsManager.update(dt)
             self.update_camera(dt)
@@ -103,34 +99,25 @@ class Scene1b(BaseView.BaseView):
 
     def update_camera(self, dt):
         halfWidth = self.WORLD_W / 2
-        halfHeight = self.WORLD_H / 2
 
         #Main camera follows Sam within map boundaries
-        targetX = max(
-            halfWidth,
-            min(self.sam.x, self.mapWidth - halfWidth)
-        )
-
-        targetY = max(
-            halfHeight,
-            min(self.sam.y, self.mapHeight - halfHeight)
-        )
+        targetX = max(halfWidth,min(self.sam.x, self.mapWidth - halfWidth))
 
         #Smooth movement
-        currentX, currentY = self.camera.position
+        currentX = self.camera.position[0]
         smooth = min(1.0, self.cameraSpeed * dt)
 
         self.camera.position = (
             currentX + (targetX - currentX) * smooth,
-            currentY + (targetY - currentY) * smooth
+            250
         )
 
-        #Background moves at 30% of main camera speed
-        cameraX, cameraY = self.camera.position
+        #Background moves slower
+        cameraX = self.camera.position[0]
 
         self.bgCamera.position = (
             halfWidth + (cameraX - halfWidth) * self.bgSpeed,
-            cameraY
+            250
         )
     
     def on_draw(self):
@@ -185,18 +172,12 @@ class Scene1b(BaseView.BaseView):
             if key == arcade.key.E and not self.sam.isKicking: #interaction
                 for obj in self.objectsManager.interactable_objects:
                     if obj.isNearby:
-                        if isinstance(obj, KickInteraction):#play kick animation 
-                            dropX = obj.center_x
-                            self.sam.kick(obj.center_x)
-                            if obj.name != "Trash Can 1":
-                                amount = random.choice([5,5,5,5,5,5,5,5,5,5,10,10,10,10,20,20,50])
-                                money = MoneyPickup("Money",dropX, 175,2,self.sam,self.dialogueBox,amount=amount)
-                                self.objectsManager.interactable_objects.append(money)
-                            else:
-                                purse = MoneyPickup("Purse",dropX, 175,2,self.sam,self.dialogueBox,amount=0,imagePath=r"Assets\Scene1_Object\purse.png",coinSize=5)
-                                self.objectsManager.interactable_objects.append(purse)
-
-                        obj.interact()
+                        if isinstance(obj, ShakeInteraction):#needed because shake is subclass but no need kick
+                            obj.interact()
+                            break
+                        elif  isinstance(obj, KickInteraction):
+                            self.sam.kick(obj.center_x)#play kick animation 
+                        obj.interact() #for kick and person
                         break
     
     def on_key_release(self, key, modifiers):
