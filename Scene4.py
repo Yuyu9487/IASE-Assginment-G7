@@ -20,7 +20,7 @@ class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
         super().__init__(backgroundColor)
         # testing good or bad end
-        BaseView.BaseView.HELPED=True
+        BaseView.BaseView.HELPED
 
         self.pauseMenu = Pause(self.ui_manager, width=900, height=500)
         self.message = ''
@@ -30,7 +30,7 @@ class Scene4(BaseView.BaseView):
         self.cashier = arcade.Sprite(str(asset_folder / 'Cashier.PNG'), scale=0.2)
         self.cashier.center_x, self.cashier.center_y = 450, 300
         self.wallet = Wallet(asset_folder)
-        self.payment = Payment(total_price=1500)
+        self.payment = Payment(total_price=BaseView.BaseView.ORDER_FEE * 100)
         self.changeTexture = arcade.load_texture(str(asset_folder / "Changes.PNG"))
 
         # Change money states
@@ -41,6 +41,25 @@ class Scene4(BaseView.BaseView):
         self.blackoutActive = False
         self.blackoutTimer = 0.0
         self.blackoutDuration = 1.2
+
+
+        # Load bomb and explosion images
+        self.bombTexture = arcade.load_texture(str(asset_folder / "bom.PNG"))
+
+        self.explosionTexture = arcade.load_texture(str(asset_folder / "explosion.PNG"))
+
+        # Two-stage explosion effect
+        self.effectStage = None
+        self.effectTimer = 0.0
+
+        # Animation durations
+        self.bombDuration = 0.1
+        self.explosionDuration = 0.6
+
+        # Effect position (center of Changes.PNG)
+        self.effectX = 450
+        self.effectY = 230
+
 
         self.police = Police(asset_folder)
 
@@ -96,6 +115,41 @@ class Scene4(BaseView.BaseView):
         if self.pauseMenu.visible:
             self.pauseMenu.update(dt)
             return
+
+        # Stage 1: Bomb scaling animation
+        if self.effectStage == "bom":
+
+            self.effectTimer += dt
+
+            if self.effectTimer >= self.bombDuration:
+
+                # Switch from bomb to explosion
+                self.effectStage = "explosion"
+                self.effectTimer = 0.0
+
+                # Play explosion sound
+                SoundManager.bomb.play()
+
+            return
+
+
+        # Stage 2: Explosion scaling and fade-out
+        if self.effectStage == "explosion":
+
+            self.effectTimer += dt
+
+            if self.effectTimer >= self.explosionDuration:
+
+                # Stop explosion animation
+                self.effectStage = None
+                self.effectTimer = 0.0
+
+                # Start blackout
+                self.blackoutActive = True
+                self.blackoutTimer = 0.0
+
+            return
+
 
         # Update blackout effect
         if self.blackoutActive:
@@ -260,6 +314,58 @@ class Scene4(BaseView.BaseView):
         if self.showChangeMoney:
             arcade.draw_texture_rect(self.changeTexture, arcade.LBWH(0,0,900,500))
 
+        
+        # Stage 1: Draw growing bomb
+        if self.effectStage == "bom":
+
+            progress = min(
+                1.0,
+                self.effectTimer / self.bombDuration
+            )
+
+            # Bomb grows from 80px to 180px
+            size = 80 + (100 * progress)
+
+            arcade.draw_texture_rect(
+                self.bombTexture,
+                arcade.XYWH(
+                    self.effectX,
+                    self.effectY,
+                    size,
+                    size
+                )
+            )
+
+
+        # Stage 2: Draw expanding and fading explosion
+        elif self.effectStage == "explosion":
+
+            progress = min(
+                1.0,
+                self.effectTimer / self.explosionDuration
+            )
+
+            # Explosion grows from 150px to 550px
+            size = 150 + (400 * progress)
+
+            # Alpha decreases from 255 to 0
+            alpha = max(
+                0,
+                min(255, int(255 * (1 - progress)))
+            )
+
+            arcade.draw_texture_rect(
+                self.explosionTexture,
+                arcade.XYWH(
+                    self.effectX,
+                    self.effectY,
+                    size,
+                    size
+                ),
+                alpha=alpha
+            )
+
+
         self.window.default_camera.use()
         self.pauseMenu.draw()
         self.ui_manager.draw()
@@ -289,7 +395,7 @@ class Scene4(BaseView.BaseView):
             return
 
         # prevent interaction during blackout
-        if self.blackoutActive:
+        if self.blackoutActive or self.effectStage is not None:
             return
 
         # Detect click on change money
@@ -300,10 +406,10 @@ class Scene4(BaseView.BaseView):
                 self.showChangeMoney = False
                 self.changeAvailable = False
 
-                self.blackoutActive = True
-                self.blackoutTimer = 0.0
-
-                SoundManager.bomb.play()
+                self.effectStage = "bom"
+                self.effectTimer = 0.0
+                return
+            
             return
     
         if self.wallet.stage >= 0:
@@ -336,7 +442,7 @@ class Scene4(BaseView.BaseView):
             print('Money returned. Can be used again!')
 
     def on_key_press(self, key, modifiers):
-        if self.blackoutActive:
+        if self.blackoutActive or self.effectStage is not None:
             return
         
         self.pauseMenu.on_key_press(key, modifiers)
