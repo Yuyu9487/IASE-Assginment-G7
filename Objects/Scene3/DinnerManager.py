@@ -18,16 +18,25 @@ class DinnerManager():
         self.objectsManager.addObject(self.table)
 
         self.providingFood = False
+        self.canEat = False
+        self.finish = False
 
         self.orderListIndex = 0
+        # current ordered food count
         self.count = 0
 
     def startDinner(self, orderList : list):
         self.orderList = orderList
         self.providingFood = True
+        self.canEat = False
+        self.finish = False
+        self.count = 0
 
     def getOrderedFood(self):
-        name, count, price = self.orderList[self.orderListIndex]
+        name, count, price = "", 0, 0.0
+        while count < 1:
+            name, count, price = self.orderList[self.orderListIndex]
+        
         match name:
             case "SpaghettiBolognese":
                 self.currentFood = SpaghettiBolognese()
@@ -35,9 +44,12 @@ class DinnerManager():
                 self.currentFood = None
         if self.currentFood is not None:
             self.count += 1
+            self.providingFood = True
+
+            # reset count and move to next ordered food
             if self.count >= count:
                 self.orderListIndex += 1
-            self.providingFood = True
+                self.count = 0
         else:
             self.orderListIndex += 1
 

@@ -186,8 +186,17 @@ class Scene2(BaseView.BaseView):
     def on_key_release(self, key, modifiers):
         self.keys.discard(key)
 
+    def on_mouse_motion(self, x, y, dx, dy):
+        if self.bubble:
+            self.bubble.on_mouse_motion(*self.mouse_to_world(x, y))
+
     def on_mouse_press(self, x, y, button, modifiers):
-        if button == arcade.MOUSE_BUTTON_LEFT and self.bubble:
+        if button != arcade.MOUSE_BUTTON_LEFT or not self.bubble:
+            return
+        i = self.bubble.choice_at(*self.mouse_to_world(x, y)) if self.phase == "answer" else None
+        if i is not None:
+            self.answer(i + 1)
+        else:
             self.skip_bubble()
 
 

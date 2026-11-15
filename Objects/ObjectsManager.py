@@ -59,5 +59,7 @@ class ObjectsManager():
         return
 
     def draw(self):
-        self.static_objects.draw()
+        for obj in self.static_objects:
+            arcade.draw_sprite(obj)
+        # self.static_objects.draw()
         self.interactable_objects.draw()

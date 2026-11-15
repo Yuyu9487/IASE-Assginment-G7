@@ -7,11 +7,12 @@ from UIComponents.MoneyHUD import MoneyHUD
 from Objects.Scene2.Layout import MENU_ON_TABLE
 from Objects.Scene2.Common import ease_in_out, lerp
 
+from Objects.ObjectsManager import ObjectsManager
 from Objects.Scene2.MenuBook import MenuBook
 from Objects.Ipad import Ipad
 from Objects.ImageObject import ImageObject
-from Objects.ObjectsManager import ObjectsManager
 from Objects.Scene3.TreePot import TreePot
+from Objects.Scene3.DinnerManager import DinnerManager
 from SoundManager import SoundManager
 from Objects.Sound import Sound
 
@@ -35,7 +36,7 @@ class Scene3(BaseView.BaseView):
 
         # camera
         self.camera.zoom = 1.0
-        self.camera.position = (770, 100)
+        self.camera.position = (1920/2 - self.WORLD_W, 100)
         self.ui_camera = arcade.Camera2D()
         self.ui_camera.projection = arcade.LRBT(0, self.WORLD_W, 0, self.WORLD_H)
         self.ui_camera.position = (0, 0)
@@ -81,6 +82,9 @@ class Scene3(BaseView.BaseView):
                                     on_order=self.on_order, order_target=self.money_hud.target_pos, on_done=self.doneOrder)
         self.menu_book.table_pos = (int((1200 - self.camera.position[0]) * self.camera.zoom + self.WORLD_W / 2),
                                     int((250 - self.camera.position[1]) * self.camera.zoom + self.WORLD_H / 2))
+
+        # Dinner Manage
+        self.dinnerManager = DinnerManager(1920/2, )
 
         # outside Objects
         self.objManager.addObject(ImageObject(name="outside", image_path=r"Assets/Scene3_Object/Scene3_outside.png", center_x=1920/2,
