@@ -1,4 +1,3 @@
-"""Pure payment logic; no Sprite inheritance needed."""
 class Payment:
     VALUES = {"RM 5": 500, "RM 10": 1000, "RM 50": 5000,
               "RM 100": 10000, "5 sen": 5, "10 sen": 10,

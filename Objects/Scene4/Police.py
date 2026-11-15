@@ -1,8 +1,7 @@
-"""Police car, arrest rotation, cashier movement, jail scene."""
 import arcade
 from SoundManager import SoundManager
 from Objects.Sound import Sound
-
+import math
 
 class Police:
     def __init__(self, asset_folder):
@@ -25,6 +24,12 @@ class Police:
         self.arrestStage = 0
         self.arrestTimer = 0
         self.arrestDuration = 2.0
+
+        # arrest zoom effect
+        self.arrestScale = 1.0
+        self.zoomStart = 0.3
+        self.zoomDuration = 0.5
+
         self.cashierTargetX = 150
         self.cashierOriginalX = 450
         self.cashierSpeed = 250
@@ -42,6 +47,7 @@ class Police:
         self.arrestStage = 0
         self.arrestTimer = 0
         self.arrestAngle = 0
+        self.arrestScale = 1.0
         SoundManager.moving.play()
 
     def update(self, dt, cashier):
@@ -65,10 +71,26 @@ class Police:
                 self.arrestAngle = 0
                 self.arrestStage = 1
                 self.arrestTimer = 0
+
         elif self.arrestStage == 1:
             self.arrestTimer += dt
+
+            if self.arrestTimer < self.zoomStart:
+                # original size
+                self.arrestScale = 1.0
+
+            elif self.arrestTimer < self.zoomStart + self.zoomDuration:
+                # PLAK! Instantly become bigger
+                self.arrestScale = 1.8
+
+            else:
+                # instantly return to original size
+                self.arrestScale = 1.0
+
             if self.arrestTimer >= self.arrestDuration:
                 self.arrestStage = 2
+                self.arrestScale = 1.0
+
         elif self.arrestStage == 2:
             self.arrestX += self.arrestSpeed * dt
             self.arrestAngle -= self.arrestRotateSpeed * dt
@@ -96,8 +118,30 @@ class Police:
 
     def draw_front(self):
         if self.showArrest:
-            arcade.draw_texture_rect(self.catch,
-                                     arcade.LBWH(self.arrestX, self.arrestY, 376, 500),
-                                     angle=self.arrestAngle)
+            original_width = 376
+            original_height = 500
+
+            # instant scaling without moving the center
+            width = original_width * self.arrestScale
+            height = original_height * self.arrestScale
+
+            center_x = self.arrestX + original_width / 2
+            center_y = self.arrestY + original_height / 2
+
+            arcade.draw_texture_rect(
+                self.catch,
+                arcade.XYWH(
+                    center_x,
+                    center_y,
+                    width,
+                    height
+                ),
+                angle=self.arrestAngle
+            )
+
         if self.showJail:
-            arcade.draw_texture_rect(self.jail, arcade.LBWH(0, 0, 900, 500))
+            arcade.draw_texture_rect(
+                self.jail,
+                arcade.LBWH(0, 0, 900, 500)
+            )
+

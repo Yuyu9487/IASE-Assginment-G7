@@ -1,7 +1,8 @@
-"""Restaurant decorative assets, donation animation, and interactive click areas."""
 import arcade
 from Objects.Scene4.restaurantItem import RestaurantItem
 from SoundManager import SoundManager
+import random
+from Particles.Particle import ShineParticle
 
 
 class RestaurantObjects:
@@ -17,11 +18,12 @@ class RestaurantObjects:
         self.showCoin = False
         self.coinFalling = False
         self.coinSpeed = 150
+        self.coinParticles=[]
 
         # track whether vase is broken
         self.isVaseBroken = False
 
-        # Coordinates exactly match the original Scene4, preserving elif priority.
+        # coordinates exactly match the original Scene4, preserving elif priority.
         self.items = [
             RestaurantItem('Flower', asset_folder/'flower.PNG', (710,820,150,270), self.flower_click),
             RestaurantItem('Donation', asset_folder/'donation.PNG', (825,895,165,245), self.donation_click),
@@ -45,6 +47,10 @@ class RestaurantObjects:
         self.coin.center_x, self.coin.center_y = 450, 350
         self.showCoin = True
         self.coinFalling = True
+
+        # clear previous sparkle particles
+        self.coinParticles=[]
+
         SoundManager.donation.play()
 
     def desktop_click(self):
@@ -61,14 +67,13 @@ class RestaurantObjects:
     def click(self, x, y, wallet_stage, success_dialogue_closed):
         for item in self.items:
 
-            # Keep original menu restrictions
+            # original menu
             if item.name == "Menu" and not (
                 wallet_stage == -1 or
                 (wallet_stage == -2 and success_dialogue_closed)
             ):
                 continue
 
-            # Use teammate's inherited hitbox detection
             if item.check_collide_with_point(x, y):
 
                 item.interact()
@@ -78,12 +83,41 @@ class RestaurantObjects:
         return False
 
     def update(self, dt):
+        # Coin falling animation
         if self.coinFalling:
+
             self.coin.center_y -= self.coinSpeed * dt
+
+            # coin reaches donation area
             if self.coin.center_y <= 175:
+
                 self.coinFalling = False
-                self.showCoin = True
                 self.coin.center_y = 175
+                self.showCoin = True
+
+                # generate particles  once
+                for i in range(20):
+
+                    particle = ShineParticle(
+                        x=855 + random.uniform(-15, 15),
+                        y=215 + random.uniform(-10, 10),
+                        speedX=0,
+                        speedY=0,
+                        lifetime=random.uniform(0.5, 1.0),
+                        scale=random.uniform(5, 12)
+                    )
+
+                    self.coinParticles.append(particle)
+
+        # update existing particles every frame
+        for particle in self.coinParticles:
+            particle.update(dt)
+
+        # remove expired particles
+        self.coinParticles = [
+            particle for particle in self.coinParticles
+            if not particle.is_dead
+        ]
 
     def draw(self, wallet_stage, cashier):
         if wallet_stage in (-1, -2):
@@ -99,3 +133,7 @@ class RestaurantObjects:
         arcade.draw_texture_rect(self.desktop, arcade.LBWH(0,0,900,500))
         if self.showCoin:
             arcade.draw_sprite(self.coin)
+
+        # draw coin sparkle effect
+        for particle in self.coinParticles:
+            particle.draw()
