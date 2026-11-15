@@ -39,10 +39,7 @@ class PersonInteraction(InteractableObject):
         distanceX = abs(self.center_x - self.player.x)
         distanceY = abs(self.center_y - self.player.y)
 
-        self.isNearby = (
-            distanceX < self.interactionRange
-            and distanceY < self.interactionRange
-        )
+        self.isNearby = (distanceX < self.interactionRange and distanceY < self.interactionRange)
 
         if self.isNearby:
             self.color = (160, 160, 160)

@@ -62,7 +62,6 @@ class Button(arcade.gui.UIFlatButton):
         )
 
     def update(self, dt):
-        # Play sound only when mouse enters
         if self.hovered and not self.wasHovered:
             if self.hover_sound is not None:
                 Sound.play(self.hover_sound)
@@ -78,16 +77,10 @@ class Button(arcade.gui.UIFlatButton):
         speed = 5.0
 
         if self.scale < self.target_scale:
-            self.scale = min(
-                self.scale + speed * dt,
-                self.target_scale
-            )
+            self.scale = min(self.scale + speed * dt,self.target_scale)
 
         elif self.scale > self.target_scale:
-            self.scale = max(
-                self.scale - speed * dt,
-                self.target_scale
-            )
+            self.scale = max(self.scale - speed * dt,self.target_scale)
 
         #Resize while keeping the center unchanged
         newWidth = self.baseWidth * self.scale

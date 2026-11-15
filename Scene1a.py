@@ -86,21 +86,19 @@ class Scene1a(BaseView.BaseView):
             # ("tv", Dialogue("Whoever finds it shall be the next Pirate King- I meant Pirate Prince!",name="Roger",sound=SoundManager.king,speed=20),None),
             # ("tv", Dialogue("Now go forth! Find it, if you dare!",name="Roger",sound=SoundManager.king,speed=20),None),
 
-            # TV - Breaking News
+            #intro
             ("tv", Dialogue("BREAKING NEWS! Roger, the infamous Pirate Prince, has finally been captured!", name="Reporter", sound=SoundManager.reporter, speed=30), None),
             ("tv", Dialogue("After years of terrorizing Yuyu City, his reign of chaos has finally come to an end!", name="Reporter", sound=SoundManager.reporter, speed=30), None),
             ("tv", Dialogue("His crimes include theft, destruction of public property, and stealing 47 traffic cones.", name="Reporter", sound=SoundManager.reporter, speed=30), None),
             ("tv", Dialogue("Authorities are still investigating what he intended to do with those cones.", name="Reporter", sound=SoundManager.reporter, speed=30), None),
             ("tv", Dialogue("We now bring you a live broadcast of Roger's final words!", name="Reporter", sound=SoundManager.reporter, speed=30), None),
 
-            # Roger's Grand Entrance
             ("tv", Dialogue("AHEM! CAN EVERYONE HEAR ME?!", name="Roger", sound=SoundManager.king, speed=20), None),
             ("tv", Dialogue("YES, WE CAN HEAR YOU!", name="Reporter", sound=SoundManager.reporter, speed=30), None),
             ("tv", Dialogue("GOOD! I HAVE SOMETHING VERY IMPORTANT TO ANNOUNCE!", name="Roger", sound=SoundManager.king, speed=20), None),
             ("tv", Dialogue("Could you please stop shouting? You're standing right beside the microphone.", name="Reporter", sound=SoundManager.reporter, speed=30), None),
             ("tv", Dialogue("I AM A PIRATE! SHOUTING IS PART OF MY JOB!", name="Roger", sound=SoundManager.king, speed=20), None),
 
-            # Hidden Treasure
             ("tv", Dialogue("LISTEN UP, CITIZENS OF YUYU CITY!", name="Roger", sound=SoundManager.king, speed=20), None),
             ("tv", Dialogue("I HAVE HIDDEN COUNTLESS TREASURES THROUGHOUT YOUR NEIGHBOURHOOD!", name="Roger", sound=SoundManager.king, speed=20), None),
             ("tv", Dialogue("RM5! RM10! EVEN RM50 BILLS!", name="Roger", sound=SoundManager.king, speed=20), None),
@@ -167,9 +165,6 @@ class Scene1a(BaseView.BaseView):
         #Transition
         self.transition = Transition()
         self.transition.start("fadeIn")
-
-        #Opening ends at index 2
-        self.openingEndIndex = 2
 
     def on_show_view(self):
         super().on_show_view()

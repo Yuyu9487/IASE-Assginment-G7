@@ -106,7 +106,7 @@ class MainMenu(BaseView.BaseView):
             )
         )
 
-        # Buttons use window coordinates (1080 x 720)
+        #Buttons use window coordinates (1080 x 720)
         self.window.default_camera.use()
         if self.settings.visible:
             arcade.draw_rect_filled(
