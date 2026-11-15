@@ -5,7 +5,7 @@ import math
 
 
 class Particle:
-    def __init__(self, x, y, speedX, speedY, lifetime, scale):
+    def __init__(self, x : float, y : float, speedX, speedY, lifetime, scale):
         self.x = x
         self.y = y
         self.speedX = speedX

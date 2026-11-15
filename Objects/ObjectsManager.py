@@ -12,7 +12,7 @@ class ObjectsManager():
         if isinstance(new_object, InteractableObject):
             inserted = False
             for i in range(0, len(self.interactable_objects)):
-                if new_object.layer <= self.interactable_objects[i].layer:
+                if new_object.layer < self.interactable_objects[i].layer:
                     self.interactable_objects.insert(i, new_object)
                     inserted = True
                     break
@@ -21,7 +21,7 @@ class ObjectsManager():
         else:
             inserted = False
             for i in range(0, len(self.static_objects)):
-                if new_object.layer <= self.static_objects[i].layer:
+                if new_object.layer < self.static_objects[i].layer:
                     self.static_objects.insert(i, new_object)
                     inserted = True
                     break
@@ -61,5 +61,7 @@ class ObjectsManager():
     def draw(self):
         for obj in self.static_objects:
             arcade.draw_sprite(obj)
-        # self.static_objects.draw()
-        self.interactable_objects.draw()
+            obj.draw()
+        for obj in self.interactable_objects:
+            arcade.draw_sprite(obj)
+            obj.draw()

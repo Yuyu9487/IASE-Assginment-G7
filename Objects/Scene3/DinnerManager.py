@@ -7,14 +7,12 @@ from Objects.Scene3.SpaghettiBolognese import SpaghettiBolognese
 class DinnerManager():
     def __init__(self, objectsManager: ObjectsManager, center_x, center_y, screen_x, screen_y):
         self.objectsManager = objectsManager
-        self.table = DinnerTable(center_x, center_y)
-        self.waiter = Waiter(center_x - screen_x, center_y, center_x - screen_x, center_x, self.table.getDinnerPoint())
+        self.table = DinnerTable(center_x, center_y - 80)
+        self.waiter = Waiter(center_x - screen_x - 300, center_y, center_x - screen_x - 300, center_x, self.table.getDinnerPoint())
         self.currentFood : Food = None
         self.orderList : list
 
         self.objectsManager.addObject(self.waiter)
-        self.objectsManager.addObject(self.waiter.hand)
-        self.objectsManager.addObject(self.waiter.hand.finger)
         self.objectsManager.addObject(self.table)
 
         self.providingFood = False

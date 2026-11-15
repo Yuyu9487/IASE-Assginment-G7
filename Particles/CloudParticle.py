@@ -4,27 +4,27 @@ import random
 from Particles.Particle import Particle
 
 class CloudCircle():
-    def __init__(self, x, y, radius, alpha):
+    def __init__(self, x : float, y : float, radius : float, alpha : int):
         self.x = x
         self.y = y
         self.radius = radius
         self.alpha = alpha
 
-    def draw(self):
-        arcade.draw_circle_filled(self.x, self.y, self.radius,
+    def draw(self, offset):
+        arcade.draw_circle_filled(self.x + offset[0], self.y + offset[1], self.radius,
                                   (255, 255, 255, self.alpha))
 
 class CloudParticle(Particle):
-    def __init__(self, x, y):
-        super().__init__(x, y, 10, 0, 20.0, 1)
+    def __init__(self, x : float, y : float):
+        super().__init__(x, y, 10, 0, 80.0, 1)
         self.x = x
         self.y = y
-        self.speedX = random.randint(5, 10)
+        self.speedX = random.randint(10, 20)
         self.circles = []
 
-        for i in range(6):
+        for i in range(12):
             self.circles.append(
-                CloudCircle(random.randint(x - 25, x + 25), random.randint(y - 10, y + 10), random.randint(30, 80), random.randint(75, 125)))
+                CloudCircle(random.randint(-30, 30), random.randint(-20, 10), random.randint(20, 60), 40))
 
     def update(self, dt):
         self.x -= self.speedX * dt
@@ -32,4 +32,4 @@ class CloudParticle(Particle):
 
     def draw(self):
         for circle in self.circles:
-            circle.draw()
+            circle.draw((self.x, self.y))

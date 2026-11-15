@@ -4,7 +4,7 @@ import random
 
 class TreePot(animationObject):
     def __init__(self, x, y):
-        super().__init__("Tree Pot", r"Assets/Scene3_Object/Scene3_tree_1.png", x, y, 120, 220, 4)
+        super().__init__("Tree Pot", r"Assets/Scene3_Object/Scene3_tree_1.png", x, y, 253, 446, 4)
         self.animation_duration = 0.8
         self.current_duration = random.random()
 

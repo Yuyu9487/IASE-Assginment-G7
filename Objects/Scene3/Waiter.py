@@ -1,12 +1,10 @@
 from Objects.ImageObject import ImageObject
-from Objects.Scene3.WaiterHand import WaiterHand
 from Objects.Scene3.Food import Food
 
 class Waiter(ImageObject):
     def __init__(self, center_x : float, center_y : float, startx : int, endx : int, tablePoint : tuple):
-        super().__init__("Waiter", r"Assets/characters/waiter_noArm.png", center_x, center_y, 280, 995, 5)
+        super().__init__("Waiter", r"Assets/characters/waiter/waiterPlaceHolder.png", center_x, center_y, 800, 1100, 5)
         self.food : Food = None
-        self.hand = WaiterHand(center_x, center_y)
         self.startx = startx
         self.endx = endx
         self.tablePoint = tablePoint
@@ -30,7 +28,7 @@ class Waiter(ImageObject):
         self.phase = 5
 
     def foodFollowHand(self):
-        self.food.position = 
+        self.food.position = (self.position[0], self.position[1] - 300)
 
     def update(self, delta):
         match self.phase:
