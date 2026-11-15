@@ -164,7 +164,9 @@ class BungalowView(BaseView.BaseView):
         # particle spawning time
         self.starSpawnTimer += dt * self.starEmissionRate
 
-        # new star particles
+        # generate new star particles
+        # below 1.0, stop
+        # code might run forever and cause game freeze
         while self.starSpawnTimer >= 1.0:
 
             # random position in the night sky
@@ -172,6 +174,7 @@ class BungalowView(BaseView.BaseView):
             y = random.uniform(430, 490)
 
             # create ShineParticle using Particle class
+            # x,y=0 to stay in same position without moving
             star = ShineParticle(
                 x=x,
                 y=y,
@@ -180,18 +183,20 @@ class BungalowView(BaseView.BaseView):
                 lifetime=random.uniform(1.5, 3.0),
                 scale=random.uniform(12, 22)
             )
-
+            # new stars not be updated becoz not in list
             self.starParticles.append(star)
 
             self.starSpawnTimer -= 1.0
 
             print("active stars: ", len(self.starParticles))
 
-        # update existing particles
+        # update existing particles on state and lifetime
+        # go thru all starts in list
         for star in self.starParticles:
             star.update(dt)
 
         # remove expired particles
+        # prevent particle list growing continuously, improve performance
         self.starParticles = [
             star for star in self.starParticles
             if not star.is_dead
@@ -202,6 +207,7 @@ class BungalowView(BaseView.BaseView):
             self.dialogueBox.update(dt)
 
         # show button after all bungalow dialogues finish
+        # without button, may leave scene before completing
         if self.dialogueBox.closed:
             self.show_back_button()
 
@@ -234,13 +240,13 @@ class BungalowView(BaseView.BaseView):
                     key,
                     modifiers
                 )
-
+    # enable UI manager
     def on_show_view(self):
         super().on_show_view()
 
         # start bg music
         Sound.play_bgm(SoundManager.bungalow)
-
+    # disable ui manager when leave
     def on_hide_view(self):
         Sound.stop_bgm()
 
@@ -252,7 +258,7 @@ class BungalowView(BaseView.BaseView):
 
         self.backButtonVisible = True
         self.ui_manager.add(self.backButton)
-
+        # button added or not to prevent duplicate
         if not self.changeEndingButtonVisible:
             self.changeEndingButtonVisible = True
             self.ui_manager.add(self.changeEndingButton)
