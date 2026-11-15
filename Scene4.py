@@ -12,6 +12,7 @@ from Objects.Scene4.RestaurantObjects import RestaurantObjects
 from Objects.Scene4.BungalowView import BungalowView
 from Objects.Sound import Sound
 from UIComponents.Button import Button
+from UIComponents.MoneyHUD import MoneyHUD
 
 class Scene4(BaseView.BaseView):
     def __init__(self, backgroundColor):
@@ -33,6 +34,9 @@ class Scene4(BaseView.BaseView):
 
         # get total order fee
         order_fee = BaseView.BaseView.ORDER_FEE
+
+        # create MoneyHUD using shared player balance
+        self.moneyHUD = MoneyHUD(right=890, top=490, start=player_money)
 
         self.wallet = Wallet(asset_folder, money_rm=player_money)
         self.payment = Payment(total_price=int(round(order_fee * 100)))
@@ -144,6 +148,9 @@ class Scene4(BaseView.BaseView):
         super().on_hide_view()
 
     def on_update(self, dt):
+
+        self.moneyHUD.update(dt)
+
         if self.pauseMenu.visible:
             self.pauseMenu.update(dt)
             return
@@ -326,6 +333,7 @@ class Scene4(BaseView.BaseView):
 
     def on_draw(self):
         super().on_draw()
+        
         arcade.draw_texture_rect(self.background, arcade.LBWH(0,0,900,500))
         self.police.draw_car(self.window)
         self.restaurant.draw(self.wallet.stage, self.cashier)
@@ -395,7 +403,7 @@ class Scene4(BaseView.BaseView):
                 alpha=alpha
             )
 
-
+        self.moneyHUD.draw()
         self.window.default_camera.use()
         self.pauseMenu.draw()
         self.ui_manager.draw()
