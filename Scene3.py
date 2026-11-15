@@ -161,7 +161,7 @@ class Scene3(BaseView.BaseView):
             self.nextPhase()
         elif choice == "Payment":
             print(" -- going to payment scene")
-            self.window.show_view(Scene4(self.background_color))
+            self.window.show_view(Scene4(self.backgroundColor))
         self.choiceMenu.close()
 
     # Dinner Methods
