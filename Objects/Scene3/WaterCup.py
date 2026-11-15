@@ -20,18 +20,24 @@ class WaterCup(Food):
 
         self.dragIntensity = 0.0
         self.isDragging = False
+        self.isMouseInteract = True
+        self.canDrag = True
+
+    def loadTexture(self):
+        self.texture = arcade.Texture.create_empty("empty", (1,1))
 
     def interact(self):
         pass
 
     def progress(self, dinnerware):
+        self.nextPhase()
         pass
 
     def nextPhase(self):
         super().nextPhase()
 
     def update(self, delta):
-        self.waterHeight = self.glassHeight * (self.phase / self.maxPhase)
+        self.waterHeight = self.glassHeight * (1 - self.phase / self.maxPhase)
         self.waveTime += delta * self.waveSpeed
 
         # Recover wave intensity when not dragging

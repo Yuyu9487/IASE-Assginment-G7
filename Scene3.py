@@ -353,6 +353,7 @@ class Scene3(BaseView.BaseView):
             pass
 
 if __name__ == "__main__":
+    Sound.bgmVolume = 0.0
     window = arcade.Window(1080, 720, "Scene 3")
     window.show_view(Scene3(arcade.csscolor.BLACK))
     arcade.run()

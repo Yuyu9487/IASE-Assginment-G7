@@ -10,7 +10,7 @@ class Waiter(ImageObject):
         self.startx = startx
         self.endx = endx
         self.tablePoint = tablePoint
-        self.speed = 300
+        self.speed = 350
         self.dialogueBox = dialogBox
 
         # 0 = stop, 1 = walk to table, 2 = put food and talk, 3 = walk back

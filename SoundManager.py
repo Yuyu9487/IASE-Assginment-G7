@@ -33,6 +33,10 @@ class SoundManager:
     shaking = Sound(arcade.load_sound(str(sound_folder / "shaking.mp3")), 1.0)
     sad = Sound(arcade.load_sound(str(sound_folder / "sad.mp3")), 0.25)
 
+    # scene 3
+    eating = Sound(arcade.load_sound(str(sound_folder / "Eating.mp3")), 0.7)
+    drinking = Sound(arcade.load_sound(str(sound_folder / "Drinking.mp3")), 0.7)
+
     # scene 4
     donation = Sound(arcade.load_sound(str(sound_folder / "donation.mp3")), 1.0)
     click = Sound(arcade.load_sound(str(sound_folder / "click_sound.mp3")), 1.0)

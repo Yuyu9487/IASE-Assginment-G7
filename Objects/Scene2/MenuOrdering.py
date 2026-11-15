@@ -25,6 +25,9 @@ MENU_ITEMS = [
     ("food", "SpaghettiBolognese", 10, DISHES + "Spaghetti_Bolognese_1.png"),
 
     ("beverages", "Water", 1, DISHES + "Water.png"),
+    ("beverages", "AppleJuice", 6, DISHES + "AppleJuice.png"),
+    ("beverages", "OrangeJuice", 4, DISHES + "OrangeJuice.png"),
+    ("beverages", "WatermelonJuice", 7, DISHES + "WatermelonJuice.png"),
 ]
 
 # part of each page that holds the 6 slots, below the title (fractions of the page, y from the TOP)
