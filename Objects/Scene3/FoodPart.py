@@ -12,6 +12,9 @@ class FoodPart(InteractableObject):
     def interact(self):
         return
 
+    def eated(self):
+        pass
+
     def on_drag(self, x, y, dx, dy):
         self.center_x, self.center_y = x, y
 

@@ -8,9 +8,7 @@ class InteractableObject(animationObject):
         super().__init__(name, image_path, center_x, center_y, w, h, layer)
         self.isMouseInteract = isMouseInteract
         self.canDrag = canDrag
-        pts = [(rect.left, rect.bottom), (rect.right, rect.bottom),
-               (rect.right, rect.top), (rect.left, rect.top)]
-        self.hit_box = arcade.hitbox.HitBox(pts)
+        self.hitBox = rect
 
     def loadTexture(self):
         super().loadTexture()
@@ -22,7 +20,7 @@ class InteractableObject(animationObject):
         return
 
     def check_collide_with_point(self, x, y):
-        if self.collides_with_point((x, y)):
+        if self.hitBox.left <= x - self.center_x <= self.hitBox.right and self.hitBox.bottom <= y - self.center_y <= self.hitBox.top:
             return True
         return False
 
@@ -30,4 +28,7 @@ class InteractableObject(animationObject):
         self.center_x, self.center_y = x, y
 
     def update(self, delta):
+        return
+
+    def draw(self):
         return

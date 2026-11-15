@@ -5,8 +5,8 @@ class BaseView(arcade.View):
     WORLD_H = 500
     WORLD_W = 900
     SOUND_VOLUMN = 1.0
-    MONEY = 0
-    ORDER_FEE = 0
+    MONEY = 1000
+    ORDER_FEE = 100
     FOUND = False
     HELPED = False
     FPS = 60

@@ -5,6 +5,7 @@ from Objects.InteractableObject import InteractableObject
 from Objects.ObjectsManager import ObjectsManager
 from Objects.Scene3.FoodPart import FoodPart
 from Objects.Scene3.Dinnerware import Dinnerware
+from Objects.Scene3.SpaghettiBolognesePiece import SpaghettiBolognesePiece
 
 class Food(InteractableObject):
     def __init__(self, objectManager : ObjectsManager, name : str, image_path : str, center_x : float, center_y : float, w : float, h: float,
@@ -20,7 +21,8 @@ class Food(InteractableObject):
 
     # dinnerware take away a part of food
     def progress(self, dinnerware : Dinnerware):
-        if self.check_dinnerware(dinnerware):
+        if not self.isFinish() and self.check_dinnerware(dinnerware):
+            dinnerware.setFoodPiece(SpaghettiBolognesePiece(self.objectsManager, 0, 0))
             return
 
     def check_dinnerware(self, dinnerware):
@@ -28,13 +30,16 @@ class Food(InteractableObject):
             return True
         return False
 
-    def check_collide_with_object(self, other : arcade.Sprite):
-        if self.hit_box.bottom < other.hit_box.top and self.hit_box.left < other.hit_box.right and self.hit_box.top > other.hit_box.bottom and self.hit_box.right > other.hit_box.left:
+    def check_collide_with_object(self, other : InteractableObject):
+        if (self.hitBox.bottom + self.center_y < other.hitBox.top + other.center_y
+            and self.hitBox.top + self.center_y > other.hitBox.bottom + other.center_y
+            and self.hitBox.left + self.center_x < other.hitBox.right + other.center_x
+            and self.hitBox.right + self.center_x > other.hitBox.left + other.center_x):
             return True
         return False
 
     def isFinish(self):
-        if self.phase >= self.maxPhase and self.foodPart == None:
+        if self.phase >= self.maxPhase:
             return True
         return False
 

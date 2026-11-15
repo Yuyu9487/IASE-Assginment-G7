@@ -16,25 +16,15 @@ from PIL import ImageDraw, ImageFont
 
 from Objects.Scene2.Common import trim
 
-DISHES = "Assets/Scene2_Object/Menu/Dishes/"
+DISHES = "Assets/foods/"
 
 # page, name, PRICE, picture path. 6 slots per page: 2 across x 3 down,
 # filled left -> right, top -> bottom. The price ($) is the 3rd value: change it here.
 # Empty slot = name "", price 0, path "" -> nothing shown. Put your new drawing's path there later.
 MENU_ITEMS = [
-    ("food",      "BapaBoi",     10000, DISHES + "Pizza.png"),
-    ("food",      "Burger",    25, DISHES + "Burger.png"),
-    ("food",      "Gnocchi",   21, DISHES + "Gnocchi.png"),
-    ("food",      "Pasta",     12, DISHES + "Pasta.png"),
-    ("food",      "",           0, ""),
-    ("food",      "",           0, ""),
+    ("food", "SpaghettiBolognese", 10, DISHES + "Spaghetti_Bolognese_1.png"),
 
-    ("beverages", "Coffee",     9, DISHES + "Coffee.png"),
-    ("beverages", "Smoothies", 12, DISHES + "Smoothies.png"),
-    ("beverages", "Kombucha",  18, DISHES + "Kombucha.png"),
-    ("beverages", "Lassi",     10, DISHES + "Lassi.png"),
-    ("beverages", "",           0, ""),
-    ("beverages", "",           0, ""),
+    # ("beverages", "Coffee",     9, DISHES + "Coffee.png"),
 ]
 
 # part of each page that holds the 6 slots, below the title (fractions of the page, y from the TOP)

@@ -53,7 +53,6 @@ class MoneyHUD:
         if self.locked:
             return
         self.money -= amount
-        BaseView.BaseView.MONEY -= amount     # the shared wallet, so the next scenes see the real amount
         self.pulse = 1.0
         if name:
             self.toast.text = f"{name} ordered  -${amount}"

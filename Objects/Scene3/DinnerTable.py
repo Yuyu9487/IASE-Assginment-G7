@@ -5,4 +5,4 @@ class DinnerTable(ImageObject):
         super().__init__("Dinner Table", r"Assets/Scene3_Object/Table.png", center_x, center_y, 700, 520, 6)
 
     def getDinnerPoint(self):
-        return (self.center_x, self.center_y + self.obj_size[1] / 6)
+        return (self.center_x, self.center_y + self.obj_size[1] / 6 + 40)
