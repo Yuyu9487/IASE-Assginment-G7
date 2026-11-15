@@ -177,6 +177,8 @@ class Scene2(BaseView.BaseView):
         if fade > 0:
             arcade.draw_lrbt_rectangle_filled(0, self.WORLD_W, 0, self.WORLD_H, (0, 0, 0, int(255 * fade)))
 
+        self.window.default_camera.use()
+
     # ------------------------------------------------------------ input
     def on_key_press(self, key, modifiers):
         self.keys.add(key)

@@ -141,6 +141,7 @@ class Scene4(BaseView.BaseView):
             self.window.show_view(MainMenu())
 
     def on_show_view(self):
+        self.window.set_size(900, 500)
         super().on_show_view()
         Sound.play_bgm(SoundManager.home)
 
