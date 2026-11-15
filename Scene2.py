@@ -2,8 +2,8 @@
 Scene2 - walking into the bistro in 1st person (you see through Sam's eyes).
 
     W / S   walk forward / back        A / D   step left / right
-    The waiter comes to meet you and asks "how many people?" -> answer 1 / 2 / 3+
-    (click or press 1 / 2 / 3), then walk to the glowing table -> fade -> Scene2a (seated).
+    The waiter comes to meet you: "Sir, one person, right? Here is your table." -> the table glows
+    -> walk to the glowing table -> fade -> Scene3.
 
 Fake 3D, no real 3D engine: every thing has a room position
     x = left / right,  y = height above the floor,  z = depth (0 = door, ROOM_Z = back wall)
@@ -19,6 +19,7 @@ from Objects.Scene2.ChatBubble import ChatBubble, FONT
 from Objects.Scene2.Room import Room
 from Objects.Scene2.Common import load_pic, draw_hint, ease_in_out
 from SoundManager import SoundManager
+from Objects.Sound import Sound
 
 # the waiter picture (placeholder until the real waiter is drawn)
 WAITER = load_pic("Assets/characters/waiter/waiterPlaceHolder.png")
@@ -36,12 +37,12 @@ TABLE_H, TABLE_TOP = 85, 62                  # table height, height of its top s
 WAITER_START, WAITER_POS, WAITER_H = 1150, (0, 470), 178   # waiter walks from z=1150 to WAITER_POS
 WAITER_WALK_TIME = 2.5
 TALK_DIST = 330            # the waiter starts talking when you are this close (in depth)
-MEET_DIST = 300            # how close you can get to her before she has greeted you
-GOAL = (260, 1000)         # Sam's table for 1 / 2 / 3+ (same table for now)
+MEET_DIST = 300            # how close you can get to the waiter before the greeting
+GOAL = (260, 1000)         # Sam's table
 SIT_DIST = 200             # this close to the glowing table -> sit down
 BUBBLE_HOLD = 1.1          # seconds a bubble stays after it is fully typed
 FADE_TIME = 0.7
-SAM_REPLIES = {1: "Just me, thanks.", 2: "Two of us, please.", 3: "Three or more of us!"}
+WAITER_LINE = "Sir, one person, right? Here is your table."
 
 
 # one table set: chair on the left, table, lamp + candle on its top (x, y, z, picture, height)
@@ -65,8 +66,7 @@ class Scene2(BaseView.BaseView):
         self.step_t = 0.0                    # for the head bob
         self.keys = set()
         self.t = 0.0
-        self.phase = "walk"                  # walk -> greet -> answer -> reply -> lead -> to_table -> sit
-        self.people = 1
+        self.phase = "walk"                  # walk -> greet -> to_table -> sit
         self.bubble = None
         self.bubble_hold = 0.0
         self.fade_t = None
@@ -76,57 +76,48 @@ class Scene2(BaseView.BaseView):
 
     # ------------------------------------------------------------ fake 3D
     def project(self, x, y, z):
-        """Room point -> (screen x, screen y, size factor). Far = small + near the horizon."""
-        k = FOCAL / (z - self.cz)
+                                     
+        k = FOCAL / (z - self.cz)                # Room point -> (screen x, screen y, size factor). Far = small + near the horizon.
         return 450 + (x - self.cx) * k, HORIZON + (y - self.eye) * k, k
 
     def waiter_z(self):
         return WAITER_START + (WAITER_POS[1] - WAITER_START) * ease_in_out(min(1.0, self.t / WAITER_WALK_TIME))
 
-    # ------------------------------------------------------------ speech (same as before, now in 1st person)
-    def say(self, who, text, choices=None):
-        if who == "waiter":                  # bubble above the waiter's head
-            x, y, _ = self.project(WAITER_POS[0], WAITER_H + 8, self.waiter_z())
-            x, sound = max(130, min(770, x)), SoundManager.waiter         # keep the bubble on screen
-        else:                                # Sam is "you": his bubble comes from the bottom of the screen
-            x, y, sound = 450, 110, SoundManager.sam
-        self.bubble = ChatBubble(text, x, y, name=who.capitalize(), choices=choices, sound=sound)
+    # ------------------------------------------------------------ speech
+    def say(self, text):
+        """The waiter's speech bubble above the head (kept on screen)."""
+        x, y, _ = self.project(WAITER_POS[0], WAITER_H + 8, self.waiter_z())
+        self.bubble = ChatBubble(text, max(130, min(770, x)), y, name="Waiter", sound=SoundManager.waiter)
         self.bubble_hold = 0.0
 
     def bubble_finished(self):
         return self.bubble is not None and self.bubble.done and self.bubble_hold >= BUBBLE_HOLD
 
-    def answer(self, people):
-        self.people = people
-        self.phase = "reply"
-        self.say("sam", SAM_REPLIES[people])
-
     def skip_bubble(self):
-        """Space / click: finish the typing, or move on to the next line."""
+        """Space / click: finish the typing, or move on."""
         if not self.bubble.done:
             self.bubble.skip()
-        elif not self.bubble.choices:
+        else:
             self.bubble_hold = BUBBLE_HOLD
+
+    # background music when the scene opens
+    def on_show_view(self):
+        super().on_show_view()
+        Sound.play_bgm(SoundManager.home)
 
     # ------------------------------------------------------------ update
     def on_update(self, dt):
         self.t += dt
         if self.bubble:
             self.bubble.update(dt)
-            if self.bubble.done and not self.bubble.choices:
+            if self.bubble.done:
                 self.bubble_hold += dt
         self.walk(dt)
 
         if self.phase == "walk" and self.waiter_z() - self.cz < TALK_DIST and self.t > WAITER_WALK_TIME:
             self.phase = "greet"
-            self.say("waiter", "Welcome to Gourmet Bar! How many people?")
+            self.say(WAITER_LINE)
         elif self.phase == "greet" and self.bubble_finished():
-            self.phase = "answer"
-            self.say("sam", "A table for...", choices=["1", "2", "3+"])
-        elif self.phase == "reply" and self.bubble_finished():
-            self.phase = "lead"
-            self.say("waiter", "Right this way! Your table is the one with the warm glow.")
-        elif self.phase == "lead" and self.bubble_finished():
             self.phase, self.bubble = "to_table", None
             self.hint.text = "Walk to the glowing table"
         elif self.phase == "to_table" and math.hypot(self.cx - GOAL[0], self.cz - GOAL[1]) < SIT_DIST:
@@ -135,8 +126,8 @@ class Scene2(BaseView.BaseView):
         if self.fade_t is not None:
             self.fade_t += dt
             if self.fade_t >= FADE_TIME:
-                from Scene2a import Scene2a
-                self.window.show_view(Scene2a(self.backgroundColor, people=self.people))
+                from Scene3 import Scene3
+                self.window.show_view(Scene3(self.backgroundColor))
 
     def walk(self, dt):
         """WASD with smooth start / stop, a small head bob, and no walking through furniture."""
@@ -149,7 +140,7 @@ class Scene2(BaseView.BaseView):
         self.vz += (iz / n * SPEED - self.vz) * min(1.0, dt * 8)
         nx = max(-ROOM_X + 60, min(ROOM_X - 60, self.cx + self.vx * dt))
         nz = max(0.0, min(ROOM_Z - 150, self.cz + self.vz * dt))
-        if self.phase == "walk":             # can't walk past the waiter before she greets you
+        if self.phase == "walk":             # can't walk past the waiter before the greeting
             nz = min(nz, self.waiter_z() - MEET_DIST)
         blockers = SETS + [(WAITER_POS[0], self.waiter_z())]
         if not any(abs(nx - bx) < 110 and abs(nz - bz) < 80 for bx, bz in blockers):
@@ -162,7 +153,7 @@ class Scene2(BaseView.BaseView):
     def on_draw(self):
         super().on_draw()
         self.room.draw(self.cx, self.eye, self.cz, self.t)
-        if self.phase in ("to_table", "sit"):             # warm glow on the floor under Sam's table
+        if self.phase in ("greet", "to_table", "sit"):    # warm glow under Sam's table (from "here is your table")
             gx, gy, k = self.project(GOAL[0], 0, GOAL[1])
             a = int(90 + 60 * math.sin(self.t * 3))
             arcade.draw_ellipse_filled(gx, gy, 300 * k, 70 * k, (255, 210, 120, a))
@@ -189,25 +180,14 @@ class Scene2(BaseView.BaseView):
     # ------------------------------------------------------------ input
     def on_key_press(self, key, modifiers):
         self.keys.add(key)
-        if self.phase == "answer" and self.bubble.done and key in (arcade.key.KEY_1, arcade.key.KEY_2, arcade.key.KEY_3):
-            self.answer({arcade.key.KEY_1: 1, arcade.key.KEY_2: 2, arcade.key.KEY_3: 3}[key])
-        elif key == arcade.key.SPACE and self.bubble:
+        if key == arcade.key.SPACE and self.bubble:
             self.skip_bubble()
 
     def on_key_release(self, key, modifiers):
         self.keys.discard(key)
 
-    def on_mouse_motion(self, x, y, dx, dy):
-        if self.bubble:
-            self.bubble.on_mouse_motion(*self.to_world(x, y))
-
     def on_mouse_press(self, x, y, button, modifiers):
-        if button != arcade.MOUSE_BUTTON_LEFT or not self.bubble:
-            return
-        i = self.bubble.choice_at(*self.to_world(x, y)) if self.phase == "answer" else None
-        if i is not None:
-            self.answer(i + 1)
-        else:
+        if button == arcade.MOUSE_BUTTON_LEFT and self.bubble:
             self.skip_bubble()
 
 

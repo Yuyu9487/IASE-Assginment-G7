@@ -1,5 +1,5 @@
 """
-Ipad - the iPad with the Cup Dodge game on its screen. Any scene can use it (Scene2b, Scene3, ...).
+Ipad - the iPad with the Cup Dodge game on its screen. Any scene can use it (e.g. Scene3).
 
 How a scene uses it:
 
