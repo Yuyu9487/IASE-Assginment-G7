@@ -1,12 +1,13 @@
-from Objects.InteractableObject import InteractableObject
-from Objects.ObjectsManager import ObjectsManager
 import arcade
 import Images.img_transform as img_t
 import random
 
-class Fork(InteractableObject):
+from Objects.ObjectsManager import ObjectsManager
+from Objects.Scene3.Dinnerware import Dinnerware
+
+class Fork(Dinnerware):
     def __init__(self, x, y, objectManager : ObjectsManager):
-        super().__init__("Spoon", r"Assets/Scene3_Object/Spoon.png", x, y, 100, 100, 4, arcade.XYWH(0, 0, 120, 220), True, True)
+        super().__init__(objectManager, "Spoon", r"Assets/Scene3_Object/Fork.png", x, y, 100, 100, 12, arcade.XYWH(0, 0, 120, 220))
 
     def loadTexture(self):
         super().loadTexture()

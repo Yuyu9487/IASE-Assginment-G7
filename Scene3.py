@@ -4,7 +4,8 @@ import BaseView
 
 from UIComponents.Pause import Pause
 from UIComponents.MoneyHUD import MoneyHUD
-from Objects.Scene2.Layout import MENU_ON_TABLE
+from UIComponents.ChoiceMenu import ChoiceMenu
+from UIComponents.CharacterDialog import DialogBox
 from Objects.Scene2.Common import ease_in_out, lerp
 
 from Objects.ObjectsManager import ObjectsManager
@@ -46,7 +47,11 @@ class Scene3(BaseView.BaseView):
         self.ui_camera.projection = arcade.LRBT(0, self.WORLD_W, 0, self.WORLD_H)
         self.ui_camera.position = (0, 0)
 
-        # phase represent the current task: 0 = ordering, 1 = minigame, 2 = eat dinner
+        # UI
+        self.choiceMenu = ChoiceMenu(self.ui_manager,["Continue Order", "Go Payment"])
+        self.dialogueBox = DialogBox(25,100,1025,150)
+
+        # phase represent the current task: 0 = ordering, 1 = minigame, 2 = eat dinner, 3 = decide
         self.phase = 0
         self.time = 0.0
 
@@ -89,7 +94,7 @@ class Scene3(BaseView.BaseView):
                                     int((300 - self.camera.position[1]) * self.camera.zoom + self.WORLD_H / 2))
 
         # Dinner Manage
-        self.dinnerManager = DinnerManager(self.objManager, 1280/2, 300, self.WORLD_W, self.WORLD_H)
+        self.dinnerManager = DinnerManager(self.objManager, 1280/2, 300, self.WORLD_W, self.WORLD_H, self.doneDinner, self.dialogueBox)
 
         # outside Objects
         self.objManager.addObject(ImageObject(name="outside", image_path=r"Assets/Scene3_Object/Scene3_outside.png", center_x=1280/2,
@@ -119,6 +124,8 @@ class Scene3(BaseView.BaseView):
             self.startMinigame()
         elif self.phase == 2:
             self.dinnerManager.startDinner(self.orderList)
+        elif self.phase == 3:
+            pass
         else:
             self.phase = 0
             self.menu_book.reset()
@@ -142,6 +149,10 @@ class Scene3(BaseView.BaseView):
 
     # Minigame Methods
     def finish_minigame(self):
+        self.nextPhase()
+
+    # Dinner Methods
+    def doneDinner(self):
         self.nextPhase()
 
     def startMinigame(self):
@@ -213,18 +224,23 @@ class Scene3(BaseView.BaseView):
         if self.fpsTime < 1/self.FPS:
             return
         else:
+            dt = self.fpsTime
             self.fpsTime = 0.0
         self.time += dt
         if self.phase == 0:
+            self.menu_book.update(dt)
             self.money_hud.update(dt)
             if self.fade_time is not None:
                 self.fade_time += dt
                 if self.fade_time >= self.max_fade_time:
                     self.fade_time = None
                     self.nextPhase()
-        
         elif self.phase == 1:
             self.minigame_update(dt)
+        elif self.phase == 2:
+            self.dialogueBox.update(dt)
+        else:
+            self.choiceMenu.update(dt)
         self.objManager.update(dt)
 
     def on_draw(self):
@@ -241,11 +257,14 @@ class Scene3(BaseView.BaseView):
             fade = max(1 - self.time / self.max_fade_time, 0 if self.fade_time is None else min(1.0, self.fade_time / self.max_fade_time))
             if fade > 0:
                 arcade.draw_lrbt_rectangle_filled(0, self.WORLD_W, 0, self.WORLD_H, (0, 0, 0, int(255 * fade)))
-        
         elif self.phase == 1:
             self.ui_camera.viewport = self.camera.viewport
             self.ui_camera.use()
             self.minigame_draw()
+        elif self.phase == 2:
+            self.dialogueBox.draw()
+        else:
+            self.choiceMenu.draw()
 
         self.camera.use()
         self.ui_manager.draw()
@@ -261,6 +280,8 @@ class Scene3(BaseView.BaseView):
                 self.window.set_mouse_cursor(cursor)
         elif self.phase == 1:
             self.ipad.on_mouse_motion(*self.mouse_to_ui(x, y))
+        elif self.phase == 2:
+            pass
         else:
             pass
 
@@ -269,11 +290,19 @@ class Scene3(BaseView.BaseView):
             self.menu_book.on_mouse_press(*self.mouse_to_ui(x, y))
         elif self.phase == 1 and button == arcade.MOUSE_BUTTON_LEFT:
             self.ipad.on_mouse_press(*self.mouse_to_ui(x, y))
+        elif self.phase == 2:
+            pass
+        else:
+            pass
 
     def on_mouse_release(self, x, y, button, modifiers):
         if self.phase == 0 and button == arcade.MOUSE_BUTTON_LEFT:
             self.menu_book.on_mouse_release(*self.mouse_to_ui(x, y))
         elif self.phase == 1:
+            pass
+        elif self.phase == 2:
+            pass
+        else:
             pass
 
     def on_key_press(self, key, modifiers):
@@ -284,12 +313,20 @@ class Scene3(BaseView.BaseView):
             self.menu_book.on_key_press(key)
         elif self.phase == 1:
             self.ipad.on_key_press(key)
+        elif self.phase == 2:
+            self.dialogueBox.on_key_press(key, modifiers)
+        else:
+            self.pauseMenu.on_key_press(key, modifiers)
     
     def on_key_release(self, key, modifiers):
         if self.phase == 0:
             pass
         elif self.phase == 1:
             self.ipad.on_key_release(key)
+        elif self.phase == 2:
+            pass
+        else:
+            pass
 
 if __name__ == "__main__":
     window = arcade.Window(1080, 720, "Scene 3")
