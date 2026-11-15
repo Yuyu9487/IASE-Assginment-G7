@@ -19,12 +19,11 @@ class CloudParticle(Particle):
         super().__init__(x, y, 10, 0, 80.0, 1)
         self.x = x
         self.y = y
-        self.speedX = random.randint(10, 20)
+        self.speedX = random.uniform(10, 20)
         self.circles = []
 
         for i in range(12):
-            self.circles.append(
-                CloudCircle(random.randint(-30, 30), random.randint(-20, 10), random.randint(20, 60), 40))
+            self.circles.append(CloudCircle(random.uniform(-30, 30), random.uniform(-20, 10), random.uniform(20, 60), 40))
 
     def update(self, dt):
         self.x -= self.speedX * dt

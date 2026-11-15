@@ -24,7 +24,7 @@ class Waiter(ImageObject):
         return self.phase == 5 or self.phase == 6
 
     def talk(self):
-        self.dialogueBox.addDialog(Dialogue("Enjoy you dinner!",name="Waiter",sound=SoundManager.waiter))
+        self.dialogueBox.addDialog(Dialogue("Enjoy your meal!",name="Waiter",sound=SoundManager.waiter))
 
     def provideFood(self, food):
         self.food = food

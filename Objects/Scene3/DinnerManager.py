@@ -5,6 +5,7 @@ from Objects.Scene3.Dinnerware import Dinnerware
 from Objects.Scene3.Food import Food
 from Objects.Scene3.Fork import Fork
 from Objects.Scene3.SpaghettiBolognese import SpaghettiBolognese
+from Objects.Scene3.WaterCup import WaterCup
 
 class DinnerManager():
     def __init__(self, objectsManager: ObjectsManager, center_x, center_y, screen_x, screen_y, doneDinner, dialogBox):
@@ -63,6 +64,8 @@ class DinnerManager():
         match name:
             case "SpaghettiBolognese":
                 self.currentFood = SpaghettiBolognese(self.objectsManager, 0, 0)
+            case "Water":
+                self.currentFood = WaterCup(self.objectsManager, 0, 0, (80, 180, 230))
             case _:
                 self.currentFood = None
         if self.currentFood is not None:
@@ -101,9 +104,15 @@ class DinnerManager():
                 # call waiter take away food
                 elif not self.waiter.isTakingAwayFood():
                     self.waiter.takeAwayFood()
+
+        # Eat Food
         if self.canEat:
-            if self.fork.hasFoodPiece() and self.fork.foodPiece.check_collide_with_point(self.eatPoint[0], self.eatPoint[1]):
+            if isinstance(self.currentFood, WaterCup) and self.currentFood.check_collide_with_point(self.eatPoint[0], self.eatPoint[1]):
+                self.currentFood.progress(None)
+            elif self.fork.hasFoodPiece() and self.fork.foodPiece.check_collide_with_point(self.eatPoint[0], self.eatPoint[1]):
                 self.fork.eatFoodPiece()
+
+        # Get Food Piece Progress
         dargedObj = self.objectsManager.dragedObject
         if self.currentFood is not None and not self.currentFood.isFinish() and isinstance(dargedObj, Dinnerware):
             dinnerware : Dinnerware = dargedObj

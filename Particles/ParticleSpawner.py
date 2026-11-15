@@ -5,12 +5,10 @@ import math
 from Objects.Object import Object
 
 class ParticleSpawner(Object):
-    def __init__(self, x, y, layer):
-        super().__init__(x, y, 0, 0, layer)
+    def __init__(self, center_x : float, center_y : float, layer):
+        super().__init__(center_x, center_y, 0, 0, layer)
         self.texture = arcade.Texture.create_empty("empty", (1,1))
         self.particles = []
-        self.x = x
-        self.y = y
 
     def update(self, dt):
         for particle in self.particles:
