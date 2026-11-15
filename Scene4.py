@@ -141,7 +141,6 @@ class Scene4(BaseView.BaseView):
             self.window.show_view(MainMenu())
 
     def on_show_view(self):
-        self.window.set_size(900, 500)
         super().on_show_view()
         Sound.play_bgm(SoundManager.home)
 
@@ -441,6 +440,11 @@ class Scene4(BaseView.BaseView):
         if self.showChangeMoney and button == arcade.MOUSE_BUTTON_LEFT:
 
             if 365 <= x <= 517 and 186 <= y <= 273:
+                # return change to player
+                BaseView.BaseView.MONEY += self.payment.change/100
+
+                # update
+                self.moneyHUD.money=BaseView.BaseView.MONEY
 
                 self.showChangeMoney = False
                 self.changeAvailable = False
@@ -474,11 +478,26 @@ class Scene4(BaseView.BaseView):
         if self.pauseMenu.visible or button != arcade.MOUSE_BUTTON_LEFT:
             return
         amount = self.wallet.release(x, y)
+
         if amount is not None:
-            print('Money given:', amount)
+            # Convert to sen
+            amount_sen = Payment.VALUES[amount]
+
+            # add money to Payment
             self.payment.add_money(amount)
-            print('Total Paid: RM', self.payment.totalPaid / 100)
-            print('Money returned. Can be used again!')
+
+            # deduct from shared balance 
+            # sen to rm
+            BaseView.BaseView.MONEY -= amount_sen / 100
+
+            # Update MoneyHUD
+            self.moneyHUD.money = BaseView.BaseView.MONEY
+
+            print("Money dragged:", amount)
+            print("Deducted: RM", amount_sen / 100)
+            print("Remaining balance: RM", BaseView.BaseView.MONEY)
+            print("Total paid: RM", self.payment.totalPaid / 100)
+
 
     def on_key_press(self, key, modifiers):
         if self.blackoutActive or self.effectStage is not None:
