@@ -78,7 +78,8 @@ class EndingMenu(BaseView.BaseView):
     def restart_scene4(self):
         Sound.stop_bgm()
 
-        # avoid circular imports
+        # avoid circular imports when 2 files import each other
+        # delay import until restart
         from Scene4 import Scene4
 
         self.window.set_size(900, 500)

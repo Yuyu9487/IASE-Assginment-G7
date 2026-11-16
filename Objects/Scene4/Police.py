@@ -51,7 +51,6 @@ class Police:
         SoundManager.moving.play()
 
     def update(self, dt, cashier):
-        """Return 'dialogue' when car finishes; 'jail' when arrest ends."""
         if self.showPolice:
             self.policeX += self.policeSpeed * dt
             if self.policeX >= 230:
@@ -64,6 +63,7 @@ class Police:
         if self.arrestStage == 0:
             if cashier.center_x > self.cashierTargetX:
                 cashier.center_x = max(self.cashierTargetX, cashier.center_x-self.cashierSpeed*dt)
+            # move left, then move right
             self.arrestX -= self.arrestSpeed * dt
             self.arrestAngle += self.arrestRotateSpeed * dt
             if self.arrestX <= self.arrestTargetX:
@@ -73,6 +73,7 @@ class Police:
                 self.arrestTimer = 0
 
         elif self.arrestStage == 1:
+            # control when ends and when starts
             self.arrestTimer += dt
 
             if self.arrestTimer < self.zoomStart:
@@ -91,13 +92,15 @@ class Police:
                 self.arrestStage = 2
                 self.arrestScale = 1.0
 
+        # exit
         elif self.arrestStage == 2:
             self.arrestX += self.arrestSpeed * dt
             self.arrestAngle -= self.arrestRotateSpeed * dt
             if cashier.center_x < self.cashierOriginalX:
                 cashier.center_x = min(self.cashierOriginalX,
                                        cashier.center_x+self.cashierReturnSpeed*dt)
-                SoundManager.moving.play()  # Preserve existing repeated comedic sound
+                SoundManager.moving.play()  # repeat run in update, boolean flag
+                # police moved, cashier back
             if self.arrestX >= 900 and cashier.center_x >= self.cashierOriginalX:
                 Sound.stop_bgm()
                 self.showArrest = False
@@ -108,11 +111,13 @@ class Police:
 
     def draw_car(self, window):
         if self.showPolice:
+            # limit the visible area
             old_scissor = window.ctx.scissor
             window.ctx.scissor = (5, 220, 225, 170)
             try:
                 arcade.draw_texture_rect(self.car,
                                          arcade.LBWH(self.policeX, self.policeY, 900, 500))
+            # restore ori scissor setting
             finally:
                 window.ctx.scissor = old_scissor
 
@@ -127,7 +132,7 @@ class Police:
 
             center_x = self.arrestX + original_width / 2
             center_y = self.arrestY + original_height / 2
-
+            # fix position.
             arcade.draw_texture_rect(
                 self.catch,
                 arcade.XYWH(
